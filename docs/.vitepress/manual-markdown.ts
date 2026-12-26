@@ -16,28 +16,29 @@ const CONTAINER_KINDS: Record<string, CalloutKind> = {
   note: 'note',
 }
 
-const DEFAULT_CONTAINER_LABELS: Record<Exclude<CalloutKind, 'sources' | 'note'>, Record<'en' | 'zh-CN' | 'ja' | 'ko', string>> = {
-  takeaway: { en: 'What this means', 'zh-CN': '这对你意味着什么', ja: '実務上の意味', ko: '핵심 요점' },
-  warning: { en: 'Footgun', 'zh-CN': '易踩的坑', ja: '落とし穴', ko: '주의할 함정' },
-  rule: { en: 'Rule of thumb', 'zh-CN': '经验法则', ja: '経験則', ko: '경험 법칙' },
-  'doc-gap': { en: 'Doc ≠ Code', 'zh-CN': '文档 ≠ 代码', ja: 'ドキュメント ≠ コード', ko: '문서 ≠ 코드' },
-  why: { en: 'Why it matters', 'zh-CN': '为什么重要', ja: 'なぜ重要か', ko: '중요한 이유' },
-  editorial: { en: 'Editorial note', 'zh-CN': '核对注', ja: '編集注', ko: '편집 주' },
+const DEFAULT_CONTAINER_LABELS: Record<Exclude<CalloutKind, 'sources' | 'note'>, Record<'en' | 'zh-CN' | 'ja' | 'ko' | 'ru', string>> = {
+  takeaway: { en: 'What this means', 'zh-CN': '这对你意味着什么', ja: '実務上の意味', ko: '핵심 요점', ru: 'Что это значит' },
+  warning: { en: 'Footgun', 'zh-CN': '易踩的坑', ja: '落とし穴', ko: '주의할 함정', ru: 'Подводный камень' },
+  rule: { en: 'Rule of thumb', 'zh-CN': '经验法则', ja: '経験則', ko: '경험 법칙', ru: 'Практическое правило' },
+  'doc-gap': { en: 'Doc ≠ Code', 'zh-CN': '文档 ≠ 代码', ja: 'ドキュメント ≠ コード', ko: '문서 ≠ 코드', ru: 'Документация ≠ код' },
+  why: { en: 'Why it matters', 'zh-CN': '为什么重要', ja: 'なぜ重要か', ko: '중요한 이유', ru: 'Почему это важно' },
+  editorial: { en: 'Editorial note', 'zh-CN': '核对注', ja: '編集注', ko: '편집 주', ru: 'Примечание редактора' },
 }
 
-const TAKEAWAY_RE = /^(这对你意味着什么|对你的意义|这意味着什么|WHAT THIS MEANS(?: FOR YOU)?|KEY TAKEAWAY|実務上の意味|要点|ここでの要点|핵심 요점|실무적 의미)/i
-const SOURCES_RE = /^(来源|Sources?|出典|ソース|출처)\s*[:：]/i
-const WARNING_RE = /^(易踩的坑|陷阱|注意事项|FOOTGUN|WARNING|PITFALL|警告|落とし穴|注意点|함정|주의(?:사항)?)/i
-const RULE_RE = /^(经验法则|RULE OF THUMB|経験則|경험 법칙)/i
-const DOC_GAP_RE = /^(文档\s*[≠≠]|DOC\s*≠\s*CODE|文档与代码|ドキュメント\s*≠\s*コード|문서\s*≠\s*코드)/i
-const EDITORIAL_RE = /^(PDF核对注|PDF 核对注|源文说明|〔源文|EDITORIAL NOTE|編集注|편집 주)/i
-const PLAIN_CALLOUT_RE = /^(这对你意味着什么|对你的意义|易踩的坑|经验法则|RULE OF THUMB|DOC\s*≠\s*CODE|文档\s*≠\s*代码|FOOTGUN|WHAT THIS MEANS)/i
+const TAKEAWAY_RE = /^(这对你意味着什么|对你的意义|这意味着什么|WHAT THIS MEANS(?: FOR YOU)?|KEY TAKEAWAY|実務上の意味|要点|ここでの要点|핵심 요점|실무적 의미|Что это значит|Главное)/i
+const SOURCES_RE = /^(来源|Sources?|出典|ソース|출처|Источники?)\s*[:：]/i
+const WARNING_RE = /^(易踩的坑|陷阱|注意事项|FOOTGUN|WARNING|PITFALL|警告|落とし穴|注意点|함정|주의(?:사항)?|Подводный камень|Осторожно)/i
+const RULE_RE = /^(经验法则|RULE OF THUMB|経験則|경험 법칙|Практическое правило)/i
+const DOC_GAP_RE = /^(文档\s*[≠≠]|DOC\s*≠\s*CODE|文档与代码|ドキュメント\s*≠\s*コード|문서\s*≠\s*코드|Документация\s*≠\s*код)/i
+const EDITORIAL_RE = /^(PDF核对注|PDF 核对注|源文说明|〔源文|EDITORIAL NOTE|編集注|편집 주|Примечание редактора)/i
+const PLAIN_CALLOUT_RE = /^(这对你意味着什么|对你的意义|易踩的坑|经验法则|RULE OF THUMB|DOC\s*≠\s*CODE|文档\s*≠\s*代码|FOOTGUN|WHAT THIS MEANS|Что это значит|Подводный камень|Практическое правило)/i
 
-function detectLocaleFromEnv(env: any): 'en' | 'zh-CN' | 'ja' | 'ko' {
+function detectLocaleFromEnv(env: any): 'en' | 'zh-CN' | 'ja' | 'ko' | 'ru' {
   const rel = String(env?.relativePath || '').replaceAll('\\', '/')
   if (rel.startsWith('zh-CN/')) return 'zh-CN'
   if (rel.startsWith('ja/')) return 'ja'
   if (rel.startsWith('ko/')) return 'ko'
+  if (rel.startsWith('ru/')) return 'ru'
   return 'en'
 }
 

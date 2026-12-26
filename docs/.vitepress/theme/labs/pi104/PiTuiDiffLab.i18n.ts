@@ -551,4 +551,118 @@ export const PI_TUI_DIFF_LAB_COPY: Record<SiteLocale, PiTuiDiffLabCopy> = {
       },
     },
   },
+  ru: {
+    rendererModeLabel: 'Режим рендерера',
+    rendererModeAria: 'Режим рендерера TUI',
+    overwidthFrameAria: 'Кадр рендера строки, превышающей ширину',
+    overwidthFrame1: 'Кадр 1 (первичный полный)',
+    overwidthFrame2: 'Кадр 2 (diff-обновление)',
+    clearOnShrinkAria: 'Включить очистку scrollback через PI_CLEAR_ON_SHRINK',
+    presetLabel: 'Пресет изменения кадра',
+    presetToolbarAria: 'Действия по изменению кадра терминала',
+    presets: {
+      'edit-viewport': 'Изменить 1 строку во viewport',
+      'edit-scrollback': 'Изменить историю выше viewport',
+      'resize-width': 'Изменить ширину терминала',
+      overwidth: 'Вывести строку шириной 25 колонок (кадр 1 vs кадр 2)',
+      'shrink-clear': 'Сжать содержимое + PI_CLEAR_ON_SHRINK',
+    },
+    terminalTitle: (widthCols) => `Виртуальный терминал: viewport ${widthCols} × 6`,
+    scrollbackWipedTag: 'SCROLLBACK · стёрт через CSI 3J',
+    scrollbackNormalTag: 'SCROLLBACK · история (курсор недосягаем)',
+    viewportMainTag: 'VIEWPORT · основной экран, 6 строк',
+    viewportAltTag: 'ALT SCREEN (\\x1b[?1049h) · 6 строк',
+    crashBanner: 'TUI остановлен · отрендеренная строка 3 превышает ширину терминала (25 > 20)',
+    ladderTitleMain: 'Лестница решений TuiMainScreen из 8 правил (срабатывает первое совпадение)',
+    ladderTitleAlt: 'Путь альтернативного экрана TuiAltScreen (vs. 8 правил основного экрана)',
+    altBanner:
+      'TuiAltScreen обходит лестницу основного экрана, очищающую scrollback: внутри \\x1b[?1049h он всегда обрезает слишком широкие строки через sliceByColumn и обновляет изменённые строки через CSI <row>;1H + CSI 2K.',
+    ansiHeading: 'Выведенная ANSI-последовательность / результат-ошибка',
+    shrunkRow5: '(строка 5 сжата)    ',
+    shrunkRow6: '(строка 6 сжата)    ',
+    decisionRows: [
+      { index: 1, condition: '1 · первый кадр', action: 'записать все строки, без очистки (CSI ?2026h … l)', wipesScrollback: false },
+      { index: 2, condition: '2 · изменилась ширина', action: 'полная перерисовка: очистить экран и scrollback (CSI 2J H 3J)', wipesScrollback: true },
+      { index: 3, condition: '3 · изменилась высота, не Termux', action: 'полная перерисовка (кроме всплывающей клавиатуры Termux)', wipesScrollback: true },
+      { index: 4, condition: '4 · clearOnShrink, строк меньше, нет overlay', action: 'полная перерисовка (PI_CLEAR_ON_SHRINK=1)', wipesScrollback: true },
+      { index: 5, condition: '5 · diff не нашёл изменённых строк', action: 'только переместить аппаратный курсор', wipesScrollback: false },
+      { index: 6, condition: '6 · изменились только удалённые строки', action: 'перейти к новому концу · \\r\\x1b[2K для каждой лишней строки', wipesScrollback: false },
+      { index: 7, condition: '7 · первое изменение выше viewport', action: 'полная перерисовка (курсор не может достичь scrollback)', wipesScrollback: true },
+      { index: 8, condition: '8 · иначе', action: 'перемещение через CSI n A/B · перезапись изменённых строк', wipesScrollback: false },
+    ],
+    outcomes: {
+      editViewportRegular: {
+        bytesHint: '55 байт · перерисовывается только строка 2 (scrollback сохранён)',
+        invariantText:
+          'TuiMainScreen срабатывает по правилу 8 (иначе): внутри блока синхронизированного вывода (CSI ? 2026 h/l) он поднимается относительным CSI 1A + очищает строку через CSI 2K, перезаписывает только изменённую строку и добавляет SEGMENT_RESET (\\x1b[0m\\x1b]8;;\\x07) — всего 55 байт по замеру.',
+      },
+      editViewportAlt: {
+        bytesHint: 'Абсолютное позиционирование CSI 2;1H + CSI 2K (alt screen)',
+        invariantText:
+          'TuiAltScreen делает построчный diff внутри альтернативного экрана (\\x1b[?1049h) и перезаписывает строку 2 напрямую по абсолютным координатам CSI 2;1H плюс CSI 2K, тоже обёрнутым в блок синхронизированного вывода CSI ? 2026 h/l.',
+      },
+      editScrollbackRegular: {
+        ansiOutput:
+          '"\\u001b[?2026h\\u001b[2J\\u001b[H\\u001b[3Juser> list files*   \\u001b[0m\\u001b]8;;\\u0007\\r\\n…(полная перезапись всех 8 строк)…\\u001b[?2026l"',
+        bytesHint: 'Полная перерисовка · выводит CSI 3J, стирающий scrollback',
+        invariantText:
+          'TuiMainScreen срабатывает по «розовому» правилу 7 (первое изменение выше viewport): аппаратный курсор не может вернуться в строки, уже ушедшие в scrollback, поэтому приходится выводить CSI 2J CSI H CSI 3J, очищая экран и стирая историю scrollback!',
+      },
+      editScrollbackAlt: {
+        ansiOutput:
+          '"(Обновлён внеэкранный буфер ScrollView; 6 видимых строк не изменились, выведено 0 байт)"',
+        bytesHint: 'Записано 0 видимых байт · основной scrollback не тронут',
+        invariantText:
+          'TuiAltScreen хранит историю разговора в ScrollView в памяти: правка строк истории выше viewport лишь обновляет внеэкранный буфер, не вызывая полной очистки и не стирая scrollback основного экрана.',
+      },
+      resizeWidthRegular: {
+        ansiOutput:
+          '"\\u001b[?2026h\\u001b[2J\\u001b[H\\u001b[3Jalpha           \\u001b[0m\\u001b]8;;\\u0007\\r\\n…(полная перерисовка в 16 колонок)…\\u001b[?2026l"',
+        bytesHint: 'Ширина 20→16 · полная перерисовка по правилу 2 + CSI 3J',
+        invariantText:
+          'TuiMainScreen срабатывает по «розовому» правилу 2 (изменилась ширина): смена ширины терминала в колонках делает недействительными все существующие переносы строк, поэтому он сразу выводит CSI 2J CSI H CSI 3J, очищая экран и scrollback, и перерисовывает каждый компонент в новой ширине.',
+      },
+      resizeWidthAlt: {
+        bytesHint: 'Alt screen переразмечает 6 строк в 16 колонок · основной scrollback цел',
+        invariantText:
+          'TuiAltScreen заново вызывает Component.render(16) с новой шириной и перезаписывает каждую строку абсолютным позиционированием в альтернативном экране; когда Pi завершается, исходная история основного экрана остаётся целой.',
+      },
+      overwidthRegularFrame1: {
+        bytesHint: 'DOC ≠ CODE #15: кадр 1 пропускает проверку ширины и пишет все 25 колонок!',
+        invariantText:
+          'DOC ≠ CODE #15 (кадр 1): TuiMainScreen проверяет ширину только на diff-пути (tui-main-screen.ts:517). Первичный полный кадр (правило 1) и полные перерисовки пропускают проверку ширины, и строка шириной 25 колонок молча проскакивает в кадре 1!',
+      },
+      overwidthRegularFrame2: {
+        ansiOutput:
+          'CRASH → пишет pi-tui-crash.log и вызывает stop()\nError: Rendered line 3 exceeds terminal width (25 > 20).\n  at TuiMainScreen.doRender (tui/tui-main-screen.ts:517)',
+        bytesHint: 'DOC ≠ CODE #15: diff-путь кадра 2 вызывает падение!',
+        invariantText:
+          'DOC ≠ CODE #15 (кадр 2): как только выполнение попадает на diff-путь (правило 8), TuiMainScreen проверяет visibleWidth каждой строки — обнаружив 25 > 20, он пишет pi-tui-crash.log, останавливает TUI и бросает исключение! Всегда используйте truncateToWidth() и тестируйте в режиме regular.',
+      },
+      overwidthAlt: {
+        ansiOutput:
+          '"\\u001b[?2026h\\u001b[3;1H\\u001b[2K12345678901234567890\\u001b[0m\\u001b]8;;\\u0007\\u001b[?2026l"  // последние 5 колонок "OVER!" молча обрезаны sliceByColumn',
+        bytesHint: 'DOC ≠ CODE #15: TuiAltScreen молча обрезает; ни один кадр не бросает исключение',
+        invariantText:
+          'DOC ≠ CODE #15 (полноэкранный режим по умолчанию): Pi по умолчанию включает TuiAltScreen, который молча обрезает строку шириной 25 колонок до 20 через sliceByColumn (tui-alt-screen.ts:1692), маскируя баги переполнения компонентов, пока пользователь не переключится на tuiMode: "regular"!',
+      },
+      shrinkRegularClear: {
+        ansiOutput:
+          '"\\u001b[?2026h\\u001b[2J\\u001b[H\\u001b[3Jalpha               \\u001b[0m\\u001b]8;;\\u0007\\r\\n…(перезапись оставшихся 4 строк)…\\u001b[?2026l"',
+        bytesHint: 'PI_CLEAR_ON_SHRINK=1 и нет overlay → полная перерисовка по правилу 4 + CSI 3J',
+        invariantText:
+          'При включённом PI_CLEAR_ON_SHRINK=1 (или terminal.clearOnShrink) и без активного overlay уменьшение числа строк срабатывает по «розовому» правилу 4 и запускает полную перерисовку, стирающую scrollback; выключите его, чтобы сравнить с мягким стиранием строк по правилу 6.',
+      },
+      shrinkRegularKeep: {
+        bytesHint: 'PI_CLEAR_ON_SHRINK=0 → правило 6 стирает только 2 лишние строки (scrollback сохранён)',
+        invariantText:
+          'При выключенном clearOnShrink сжатие содержимого срабатывает по правилу 6 (изменились только удалённые строки): курсор перемещается к новому концу, лишние строки 5 и 6 стираются через \\r\\x1b[2K, а scrollback терминала сохраняется.',
+      },
+      shrinkAlt: {
+        bytesHint: 'Alt screen стирает только строки 5 и 6',
+        invariantText:
+          'TuiAltScreen напрямую очищает ставшие ненужными строки 5 и 6 по абсолютным координатам в альтернативном экране, никогда не касаясь буфера scrollback.',
+      },
+    },
+  },
 }

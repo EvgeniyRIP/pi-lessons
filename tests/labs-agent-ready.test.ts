@@ -80,6 +80,7 @@ const ALL_LABS: Array<{ name: string; component: Component; props?: Record<strin
 const HANZI_RE = /[\u4e00-\u9fff]/
 const KANA_RE = /[\u3040-\u30ff]/
 const HANGUL_RE = /[\uac00-\ud7af]/
+const CYRILLIC_RE = /[\u0400-\u04ff]/
 
 const agent = createAgent()
 const mounted: Array<{ unmount: () => void }> = []
@@ -95,10 +96,10 @@ function activeControls() {
     .filter((entry) => !entry.offPage && entry.component !== 'more' && entry.component !== 'closed')
 }
 
-describe('All 28 Pi Agent, Pi Durable & Pi Roam interactive labs: SSR, 4-locale i18n & WebMCP compliance', () => {
+describe('All 28 Pi Agent, Pi Durable & Pi Roam interactive labs: SSR, 5-locale i18n & WebMCP compliance', () => {
   for (const lab of ALL_LABS) {
-    it(`${lab.name} renders cleanly under SSR, localizes across 4 locales, and exposes named agent controls`, async () => {
-      for (const lang of ['en-US', 'zh-CN', 'ja-JP', 'ko-KR'] as const) {
+    it(`${lab.name} renders cleanly under SSR, localizes across 5 locales, and exposes named agent controls`, async () => {
+      for (const lang of ['en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'ru-RU'] as const) {
         currentLang.value = lang
         const html = await renderToString(createSSRApp({ render: () => h(lab.component, lab.props) }))
         expect(html.length).toBeGreaterThan(100)
@@ -115,7 +116,7 @@ describe('All 28 Pi Agent, Pi Durable & Pi Roam interactive labs: SSR, 4-locale 
         expect(controls.length, `${lab.name} (${lang}) should register at least 1 ui-sdk control`).toBeGreaterThan(0)
         for (const entry of controls) {
           expect(entry.label, `${lab.name} (${lang}): ${entry.component} (${entry.ref}) is missing a label`).toBeTruthy()
-          if (lang === 'en-US' || lang === 'ko-KR') {
+          if (lang === 'en-US' || lang === 'ko-KR' || lang === 'ru-RU') {
             expect(
               HANZI_RE.test(entry.label ?? ''),
               `${lab.name} (${lang}) control label leaked Chinese: ${entry.label}`,
@@ -132,6 +133,9 @@ describe('All 28 Pi Agent, Pi Durable & Pi Roam interactive labs: SSR, 4-locale 
         } else if (lang === 'ko-KR') {
           expect(HANGUL_RE.test(text), `${lab.name} (ko-KR) should render Korean Hangul`).toBe(true)
           expect(HANZI_RE.test(text), `${lab.name} (ko-KR) rendered text leaked Chinese`).toBe(false)
+        } else if (lang === 'ru-RU') {
+          expect(CYRILLIC_RE.test(text), `${lab.name} (ru-RU) should render Russian Cyrillic`).toBe(true)
+          expect(HANZI_RE.test(text), `${lab.name} (ru-RU) rendered text leaked Chinese`).toBe(false)
         }
 
         wrapper.unmount()

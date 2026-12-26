@@ -671,4 +671,144 @@ export const PI_LOOP_SIM_COPY: Record<SiteLocale, PiLoopSimCopy> = {
         `전체 실행은 총 ${turns}턴을 거쳐 ${messageCount}건의 컨텍스트 메시지를 생성했습니다.`,
     },
   },
+  ru: {
+    presetsAria: 'Пресеты сценариев runLoop',
+    whatIfLabel: 'А что если…',
+    presets: {
+      golden: 'Стандартный путь с двумя очередями',
+      length: 'Обрезка по length с инструментами',
+      error: 'Ошибка provider-а пропускает очереди',
+      batchAll: 'Пакетное извлечение в режиме all',
+    },
+    stopReasonLabel: 'stopReason хода 1',
+    stopReasonItems: [
+      { value: 'toolUse', label: 'toolUse (обычный вызов инструмента)' },
+      { value: 'stop', label: 'stop (обычный текстовый ответ)' },
+      { value: 'length', label: 'length (обрезан на вызовах инструментов)' },
+      { value: 'error', label: 'error (сбой provider-а)' },
+      { value: 'aborted', label: 'aborted (отменено пользователем)' },
+    ],
+    deliveryModeLabel: 'Режим доставки очереди',
+    deliveryModeAria: 'Выбрать режим доставки очереди',
+    finishActionLabel: 'Hook finishTurn',
+    finishActionAria: 'Выбрать возвращаемое значение hook finishTurn',
+    toolbarAria: 'Пошаговое управление воспроизведением runLoop',
+    stepBack: 'Шаг назад',
+    stepForward: 'Шаг вперёд',
+    jumpEnd: 'Перейти в конец',
+    resetSim: 'Сбросить симуляцию',
+    enqueueSteering: 'Добавить Steering',
+    enqueueFollowUp: 'Добавить Follow-up',
+    clearQueues: 'Очистить очереди',
+    stepBadge: (step, total, turn) => `Шаг ${step} / ${total} · ход ${turn}`,
+    pathSectionAria: 'Узлы runLoop и состояния выхода',
+    pathHeading: 'ПУТЬ И ВЕТВЛЕНИЯ RUNLOOP (agent/agent-loop.ts)',
+    innerLoopPill: 'Внутренний цикл (:295 → :186)',
+    outerLoopPill: 'Внешний цикл (:302 → :186)',
+    loopNodes: [
+      { id: 'entry', line: ':102', title: 'runAgentLoop', sub: 'agent_start · turn_start · prompt' },
+      { id: 'poll-start', line: ':176', title: 'poll steering', sub: 'Проверка очереди Steering перед ходом 1' },
+      { id: 'prepare-next', line: ':186', title: 'prepareNextTurn', sub: 'Пропускается на ходе 1; повторный опрос :204 · turn_start на следующих ходах' },
+      { id: 'inject', line: ':211', title: 'inject pending', sub: 'declareToolChanges · внедрение сообщений из очереди' },
+      { id: 'prepare-req', line: ':219', title: 'prepareRequest', sub: 'Может подменить контекст, модель и уровень thinking' },
+      { id: 'stream', line: ':242', title: 'streamAssistantResponse', sub: 'transformContext → convertToLlm → streamFn' },
+      { id: 'tools', line: ':263', title: 'tool calls', sub: 'Выполняются при toolUse; при length все проваливаются :493' },
+      { id: 'finish', line: ':286', title: 'finishTurn → turn_end', sub: 'Возвращает continue / end / нет решения' },
+      { id: 'poll-inner', line: ':295', title: 'poll steering (inner)', sub: 'Проверка внутреннего цикла после каждого turn_end' },
+      { id: 'poll-outer', line: ':302', title: 'poll follow-ups (outer)', sub: 'Опрашивается, только когда внутренний цикл вот-вот завершится' },
+    ],
+    exitsLabel: '3 точных выхода',
+    exit1Badge: ':245 выход 1',
+    exit1Desc: 'error / aborted (игнорирует finishTurn, пропускает обе очереди)',
+    exit2Badge: ':289 выход 2',
+    exit2Desc: 'finishTurn возвращает { action: "end" }',
+    exit3Badge: ':317 выход 3',
+    exit3Desc: 'Нет результатов инструментов · нет Steering · нет Follow-up · нет continue',
+    queuesSectionAria: 'Состояние очередей Steering и Follow-up',
+    queuesHeading: (mode) => `ОЖИДАЮЩИЕ ОЧЕРЕДИ (режим: ${mode})`,
+    steeringQueueBadge: 'Steering (внутренний :295)',
+    followUpQueueBadge: 'Follow-up (внешний :302)',
+    pendingCount: (count) => `ожидает: ${count}`,
+    queueEmpty: 'Очередь пуста',
+    contextSectionAria: 'Сообщения контекста и испущенные события',
+    contextHeading: (count) => `CURRENTCONTEXT.MESSAGES (${count})`,
+    eventTraceLabel: 'Трасса событий',
+    steeringPool: ['Сначала проверь только src/', 'Проверяй только командами на чтение', 'Игнорируй файлы тестовых фикстур'],
+    followUpPool: ['В конце добавь unit-тесты', 'Выведи сводку изменений', 'Проверь границы экспорта типов'],
+    trace: {
+      initialUserLabel: 'user: "Изучи agent-loop.ts"',
+      entryInvariant:
+        'runAgentLoop (:102) сначала испускает agent_start и начальный turn_start, поэтому ход 1 пропускает prepareNextTurn.',
+      entryDetail:
+        'Начальный prompt записан в контекст; сообщения Steering и Follow-up в очередях ждут своего часа.',
+      pollStartDrainedInvariant: (mode, count) =>
+        `Старт цикла (:176) опрашивает Steering и извлекает элементов: ${count} в режиме ${mode}; ход 1 пропускает :186 и сразу переходит к внедрению.`,
+      pollStartDrainedDetail: (texts) =>
+        `Из очереди Steering извлечено ${texts.map((t) => `"${t}"`).join(', ')} для внедрения вместе с контекстом хода 1.`,
+      pollStartIdleInvariant:
+        'Старт цикла (:176) опрашивает Steering (здесь моделируются сообщения, приходящие во время streaming/инструментов хода 1); ход 1 пропускает prepareNextTurn (:186).',
+      pollStartIdleDetail:
+        'В реальных запусках пользователи часто жмут Enter, отправляя Steering во время streaming или работы инструментов; сообщение ждёт завершения инструментов и извлекается на :295.',
+      prepareNextInvariant: (turn) =>
+        `Ход ${turn} входит в prepareNextTurn (:186) и испускает turn_start; поскольку ожидающие сообщения уже извлечены, :204 не опрашивает повторно, что предотвращает двойную доставку в режиме one-at-a-time.`,
+      prepareNextDetail:
+        ':204 повторно опрашивает Steering, только если предыдущий опрос был пуст, а prepareNextTurn занимает несколько секунд (например, compaction).',
+      injectInvariant: (kind) =>
+        `inject pending (:211) вычисляет diff инструментов через declareToolChanges и добавляет извлечённые сообщения ${kind} в контекст.`,
+      injectDetail:
+        'Сообщения перемещаются из очереди в currentContext.messages, затем выполнение переходит к prepareRequest (:219).',
+      errorExitInvariant: (reason) =>
+        `«Розовый» выход (:245): stopReason="${reason}" немедленно завершает цикл! finishTurn (:252) всё равно выполняется, но его решение игнорируется, а обе очереди Steering и Follow-up пропускаются.`,
+      errorExitDetail: (steeringCount, followUpCount) =>
+        `Не потреблены: Steering — ${steeringCount}, Follow-up — ${followUpCount}; agent_end срабатывает сразу.`,
+      assistantLengthLabel: 'assistant(length · обрезанный tool call)',
+      assistantStopLabel: 'assistant(stop · ответ завершён)',
+      streamInvariant: (turn, reason) =>
+        `streamAssistantResponse (:242) хода ${turn} завершается со stopReason="${reason}".`,
+      streamDetail:
+        'На границе модели по порядку выполняются transformContext → convertToLlm → normalizeContext → streamFn.',
+      toolUseInvariant: (steeringCount) =>
+        `tool calls (:263) выполняет read и добавляет toolResult в контекст; Steering (в очереди: ${steeringCount}) никогда не прерывает выполняющийся инструмент!`,
+      toolUseDetail:
+        'Результаты инструментов добавляются в currentContext.messages (:274), гарантируя, что при следующей проверке внутренний цикл продолжится.',
+      toolLengthResultLabel: 'toolResult(isError:true · обрезан по length, не выполнен)',
+      toolLengthInvariant:
+        'Частая ловушка (:493): при stopReason="length" цикл никогда не выполняет обрезанные tool call — он проваливает их все и запускает ещё один ход через внутренний цикл!',
+      toolLengthDetail:
+        'Модель получает isError:true и повторяет вызов с полными аргументами, вместо того чтобы выполнять побочные эффекты с недоформированным вводом.',
+      finishEndInvariant:
+        'Выход 2 (:289): finishTurn вернул { action: "end" }, завершив run сразу после turn_end без опроса очередей.',
+      finishEndDetail: (steeringCount, followUpCount) =>
+        `Даже если остались элементы Steering (${steeringCount}) или Follow-up (${followUpCount}), они остаются в очереди до следующего run.`,
+      finishNormalInvariant: (turn, isContinue) =>
+        `finishTurn (:286) вернул ${isContinue ? '{ action: "continue" }' : 'undefined (по умолчанию)'} и испустил turn_end(T${turn}).`,
+      finishNormalDetail:
+        'Один ход завершён (ответ assistant плюс его вызовы инструментов и результаты), начинается опрос внутренней очереди на :295.',
+      pollInnerInvariant: (hasToolResults, drainedCount, mode, followUpCount) => {
+        const parts: string[] = []
+        if (hasToolResults) parts.push('есть ожидающий toolResult')
+        if (drainedCount > 0) {
+          parts.push(`извлечено Steering: ${drainedCount} (${mode})`)
+        }
+        return `Внутренний цикл возвращается (:295 → :186): ${parts.join(' и ')}. Follow-up (в очереди: ${followUpCount}) должен ждать, пока внутренний цикл не опустеет!`
+      },
+      pollInnerDetailDrained: (texts) =>
+        `Из очереди извлечён Steering: ${texts.map((t) => `"${t}"`).join(', ')}; очередь Follow-up не тронута.`,
+      pollInnerDetailToolsOnly:
+        'Результаты инструментов записаны в контекст, поэтому внутренний цикл сразу возвращается в prepareNextTurn для следующего хода.',
+      pollOuterInvariant: (drainedCount, mode, nextTurn) => {
+        const outerReason =
+          drainedCount > 0
+            ? `внутренний цикл опустел, и внешний цикл (:302) извлёк Follow-up: ${drainedCount} через ${mode}`
+            : 'внутренний цикл опустел, но finishTurn запросил { action: "continue" }'
+        return `Внешний цикл возвращается (:302 → :186): ${outerReason}, и runLoop переходит к ходу ${nextTurn}.`
+      },
+      pollOuterDetail:
+        'У самого runLoop нет лимита ходов; пока во внешнем цикле остаются элементы Follow-up или явный continue, он продолжает работать.',
+      exitIdleInvariant:
+        'Выход 3 (:317): нет ожидающих результатов инструментов, нет Steering, нет Follow-up и нет явного continue → agent_end испускается штатно, возвращается newMessages.',
+      exitIdleDetail: (turns, messageCount) =>
+        `Run завершён за ходов: ${turns}; сообщений в контексте создано: ${messageCount}.`,
+    },
+  },
 }

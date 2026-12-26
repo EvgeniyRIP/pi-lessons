@@ -440,4 +440,94 @@ export const ROAM_HARNESS_CODEMODE_LAB_COPY: Record<SiteLocale, RoamHarnessCodem
     },
     invariantLead: 'Worker 및 Code Mode 불변식: ',
   },
+  ru: {
+    stepperAria: 'Пятиэтапный жизненный цикл Session Worker и Code Mode',
+    stages: {
+      sidebar: { short: '1. Просмотр боковой панели', title: '1. Просмотр боковой панели (Server только для чтения)' },
+      wake: { short: '2. Пробуждение Worker', title: '2. Сообщение пользователя → пробуждение Worker' },
+      codemode: { short: '3. Скрипт Code Mode', title: '3. Выполнение скрипта Code Mode' },
+      park: { short: '4. Park и гибернация', title: '4. Park на одобрении beforeTool и гибернация' },
+      resume: { short: '5. Replay и commit', title: '5. Одобрено → replay и возобновление' },
+    },
+    prevStep: 'Назад',
+    nextStep: 'Далее',
+    resetBtn: 'Сбросить жизненный цикл',
+    disableBashAria: 'Переключатель tool: отключить bash (pi.tools.coding)',
+    disableBashLabel: {
+      prefix: 'Переключатель tool: отключить ',
+      mid: ' (',
+      suffix: ')',
+    },
+    approvalGateAria: 'Внедрить шлюз ручного одобрения beforeTool',
+    approvalGateLabel: {
+      prefix: 'Внедрить ',
+      suffix: ' — шлюз ручного одобрения',
+    },
+    workerCardHeading: 'БЮДЖЕТ ПАМЯТИ USS ДЛЯ SESSION WORKER',
+    workerIdleChip: 'В гибернации / не запущен',
+    workerRunningChip: 'Работает (WORKER_V8_FLAGS)',
+    workerMeterLabel: 'USS Worker vs. бюджет 55 MiB',
+    quickJsCardHeading: 'ЛИМИТ HEAP QUICKJS WASI В CODE MODE',
+    quickJsIdleChip: 'worker_thread не резидентен',
+    quickJsRunningChip: 'Лениво загружен и работает',
+    quickJsMeterLabel: 'Heap QuickJS WASI vs. лимит 64 MiB',
+    desiredCardHeading: 'DESIRED STATE (АВТОРИТЕТНОЕ НАМЕРЕНИЕ SERVER)',
+    observedCardHeading: 'OBSERVED STATE (WORKER · OWNAGENT)',
+    shapingSectionAria: 'Разделение Acting и Shaping и трассировка replay в Code Mode',
+    shapingCardHeading: 'ЖИВАЯ ПРОЕКЦИЯ ACTING (THINGTOOLS) VS. SHAPING (THINGHARNESS)',
+    shapingChipDisabled: 'thingHarness пересчитан: bash удалён из prompt и привязок',
+    shapingChipFull: 'Доступен полный набор coding tools (включая bash)',
+    actingColLabel: 'Acting · tools, зарегистрированные в thingTools',
+    bashDisabledChip: 'bash (отключён)',
+    shapingColLabel: 'Shaping · привязки Code Mode, внедрённые thingHarness',
+    toolsBashPrunedChip: 'tools.bash (удалён)',
+    traceSectionLabel: 'Вызовы скрипта Code Mode и трассировка replay в Durable',
+    widgetCallTitle: 'Предпросмотр diff',
+    readCall: {
+      badgeIdle: 'Ещё не запускался',
+      badgeCodemode: 'Выполнен · результат закэширован в Durable',
+      badgeParkGated: 'Результат сохранён (переживает гибернацию)',
+      badgeParkUngated: 'Выполнен и закэширован',
+      badgeResumeGated: 'Replay из кэша Durable · 0 повторных I/O',
+      badgeResumeUngated: 'Завершён',
+      noteResumeGated:
+        'Повторное выполнение скрипта напрямую попадает в журнал истории Durable и никогда не перечитывает диск.',
+      noteDefault:
+        'Вызов только для чтения даёт детерминированную квитанцию, сохраняемую вместе с checkpoint Durable.',
+    },
+    writeCall: {
+      badgeIdle: 'Ещё не запускался',
+      badgeCodemodeGated: 'Сработал hook одобрения beforeTool',
+      badgeCodemodeUngated: 'Запись выполнена напрямую',
+      badgeParkGated: 'Припаркован в ожидании RequestSettled',
+      badgeParkUngated: 'Без шлюза · прямая запись завершена',
+      badgeResume: 'Одобрено · запись завершена',
+      noteGated:
+        'beforeTool выпускает Request для человека (notice: false) и паркует задачу на RequestSettled, ожидая ручного одобрения без расхода памяти.',
+      noteDefault:
+        'Tool записи выполняется и коммитит entry с результатом в долговечный журнал сессии.',
+    },
+    widgetCall: {
+      badgeResume: 'Выполнен · отрисован непрозрачный sandbox-виджет',
+      badgeParkUngated: 'Без шлюза · выполнен сразу',
+      badgeWaiting: 'Ожидает завершения записи',
+      note: 'После возобновления скрипт создаёт интерактивный HTML Widget внутри той же задачи Code Mode и сообщает Observed state через OwnAgent(incarnation, seq).',
+    },
+    invariants: {
+      sidebar:
+        'Запуск по требованию и разделение Desired/Observed: при просмотре боковой панели Server отдаёт сводки AgentKind напрямую, не запуская ни одного Session Worker (USS Worker = 0 MiB), поэтому сотни исторических сессий занимают почти ноль RAM.',
+      wake: 'LocalRunner запускает Worker с WORKER_V8_FLAGS только когда пользователь действительно отправляет сообщение (~38 MiB < бюджета 55 MiB), строго разделяя Acting (выполнение thingTools) и Shaping (prompt thingHarness и отсечение привязок).',
+      codemode:
+        'Code Mode лениво запускает QuickJS WASI worker_thread с лимитом heap 64 MiB только при выполнении скрипта; каждый tool call записывается в реестр Durable на хосте, чтобы позже обеспечить детерминированное возобновление.',
+      parkGated:
+        'Парковка одобрения без расхода памяти: beforeTool выпускает Request для человека (notice: false) и паркует задачу Durable на RequestSettled; поток QuickJS сразу завершается, а простаивающий Worker может полностью уйти в гибернацию (0 MiB) и чисто возобновиться через несколько часов после одобрения.',
+      parkUngated:
+        'Когда шлюз ручного одобрения beforeTool отключён, скрипт пропускает парковку на RequestSettled; поток QuickJS (22 MiB) и Worker (42 MiB) остаются в RAM и выполняют write и widget__make без остановки.',
+      resumeGated:
+        'Инвариант replay-возобновления Durable: одобрение пробуждает новое поколение Worker (incarnation: 2); когда QuickJS заново запускает скрипт, он воспроизводит закэшированный результат tools.read без повторных побочных эффектов, затем выполняет одобренные tools.write и widget__make и коммитит Observed state через OwnAgent.',
+      resumeUngated:
+        'Инвариант завершения: все результаты tools и Observed state атомарно сообщаются Server через OwnAgent(incarnation, seq), поэтому боковая панель показывает итоговую сводку без опроса Worker.',
+    },
+    invariantLead: 'Инвариант Worker и Code Mode: ',
+  },
 }

@@ -457,5 +457,118 @@ export default defineConfig({
         },
       },
     },
+    ru: {
+      label: 'Русский',
+      lang: 'ru-RU',
+      link: '/ru/',
+      title: 'Pi · Техническая библиотека',
+      description: 'Интерактивные технические руководства Zero-to-Hero по Pi Agent, Pi Durable и Pi Roam (v1.11.0).',
+      themeConfig: {
+        siteTitle: 'Pi / Библиотека',
+        langMenuLabel: 'Сменить язык',
+        nav: [
+          { text: 'Библиотека', link: '/ru/' },
+          { text: 'Pi Agent', link: '/ru/pi-agent/' },
+          { text: 'Pi Durable', link: '/ru/pi-durable/' },
+          { text: 'Pi Roam', link: '/ru/pi-roam/' },
+          { text: 'Журнал изменений', link: '/ru/changelog' },
+          { text: 'Участие в проекте', link: '/ru/contributing' },
+        ],
+        sidebar: {
+          '/ru/pi-agent/': [
+            {
+              text: 'PI AGENT · v1.11.0',
+              items: [
+                { text: 'Обзор книги', link: '/ru/pi-agent/' },
+                { text: '00 · Zero to Hero (Mini-Pi в 60 строк)', link: '/ru/pi-agent/zero-to-hero' },
+              ],
+            },
+            {
+              text: 'Базовая архитектура',
+              items: [
+                { text: '01 · Монорепозиторий и жизненный цикл промпта', link: '/ru/pi-agent/ch01/monorepo' },
+                { text: '02.1 · Streaming и wire API разных провайдеров', link: '/ru/pi-agent/ch02/streaming-and-wire-apis' },
+                { text: '02.2 · Аутентификация, стоимость, повторы и переполнение', link: '/ru/pi-agent/ch02/auth-cost-retries' },
+                { text: '03 · Вложенный runLoop и agent_settled', link: '/ru/pi-agent/ch03/agent-loop' },
+                { text: '04 · System prompt, инструменты, JSONL и compaction', link: '/ru/pi-agent/ch04/coding-agent-core' },
+              ],
+            },
+            {
+              text: 'Расширения, песочницы и v1.11',
+              items: [
+                { text: '05 · Конфигурация, доверие к проекту и расширения', link: '/ru/pi-agent/ch05/config-trust-extensions' },
+                { text: '06 · MCP, Codemode и pi-tui', link: '/ru/pi-agent/ch06/mcp-codemode-tui' },
+                { text: '07 · Безопасность, телеметрия и evals', link: '/ru/pi-agent/ch07/security-telemetry' },
+                { text: '08 · pi-schema и изоляция Gondolin', link: '/ru/pi-agent/ch08/v111-pi-schema-gondolin' },
+              ],
+            },
+          ],
+          '/ru/pi-durable/': [
+            {
+              text: 'PI DURABLE · v1.11.0',
+              items: [
+                { text: 'Обзор книги', link: '/ru/pi-durable/' },
+                { text: '00 · Zero to Hero (переживаем SIGKILL)', link: '/ru/pi-durable/zero-to-hero' },
+              ],
+            },
+            {
+              text: 'Ядро Durable',
+              items: [
+                { text: '01 · Атомарный commit gate и ход из 17 коммитов', link: '/ru/pi-durable/ch01/atomic-commit-gate' },
+                { text: '02 · Очередь мутаций, group commit и сбои', link: '/ru/pi-durable/ch02/mutation-queue-failures' },
+                { text: '03 · Transcript и 10 правил контекста', link: '/ru/pi-durable/ch03/conversations-context' },
+                { text: '04 · Документы, Base+Delta и Fork asOf', link: '/ru/pi-durable/ch04/documents-revisions' },
+                { text: '05 · Задачи с 6 состояниями, sleeping и сигналы', link: '/ru/pi-durable/ch05/tasks-sleeping-signals' },
+                { text: '06 · Runs, двойной replay и compaction', link: '/ru/pi-durable/ch06/runs-replay-compaction' },
+              ],
+            },
+            {
+              text: 'Расширения, хранилища и удалённое выполнение',
+              items: [
+                { text: '07 · Расширения, агенты и субагенты', link: '/ru/pi-durable/ch07/extensions-agents-subagents' },
+                { text: '08 · Наблюдение, Transcript и coalescing', link: '/ru/pi-durable/ch08/observation-transcript' },
+                { text: '09 · SQLite, JSONL и StoreStorage', link: '/ru/pi-durable/ch09/storage-backends' },
+                { text: '11 · Швы Chord v2 и Rust-демон pi-env', link: '/ru/pi-durable/ch11/chord-and-pi-env' },
+              ],
+            },
+          ],
+          '/ru/pi-roam/': [
+            {
+              text: 'PI ROAM · v1.11.0',
+              items: [
+                { text: 'Обзор книги', link: '/ru/pi-roam/' },
+                { text: '00 · Zero to Hero (свой Pi у каждого)', link: '/ru/pi-roam/zero-to-hero' },
+              ],
+            },
+            {
+              text: 'Архитектура Agentic OS',
+              items: [
+                { text: '01 · Chord v2, Wire v5 K=2 и hot reload', link: '/ru/pi-roam/ch01/chord-runtime' },
+                { text: '02 · Воркеры на 55 MiB, zero-cookie и Radius', link: '/ru/pi-roam/ch02/topology-security-radius' },
+                { text: '03 · Things, World Engine и Rule (c)', link: '/ru/pi-roam/ch03/things-and-world' },
+                { text: '04 · Сессии, Harness и Code Mode', link: '/ru/pi-roam/ch04/sessions-harness-codemode' },
+                { text: '05 · Плагины с 3 фасетами и цикл Apply', link: '/ru/pi-roam/ch05/plugins-and-apply' },
+                { text: '06 · Page Host, HTML-виджеты и терминалы', link: '/ru/pi-roam/ch06/apps-widgets-terminals' },
+                { text: 'R · CLI, 44 встроенных плагина и бюджеты', link: '/ru/pi-roam/reference/cli-plugins-budgets' },
+              ],
+            },
+          ],
+        },
+        outline: { level: 2, label: 'На этой странице' },
+        docFooter: { prev: 'Назад', next: 'Далее' },
+        sidebarMenuLabel: 'Меню книги',
+        returnToTopLabel: 'Наверх',
+        darkModeSwitchLabel: 'Тема',
+        notFound: {
+          title: 'СТРАНИЦА НЕ НАЙДЕНА',
+          quote: 'Похоже, такой страницы нет или ссылка устарела.',
+          linkText: 'На главную',
+        },
+        footer: {
+          message: 'PI / TECHNICAL LIBRARY',
+          copyright: 'Полное русское издание · Pi Agent · Pi Durable · Pi Roam (v1.11.0)',
+        },
+      },
+    },
   },
 })

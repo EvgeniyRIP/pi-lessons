@@ -547,4 +547,115 @@ export const DURABLE_AGENT_RESOLUTION_LAB_COPY: Record<
         '명세 §2.2 함정: configure()에 전달된 필드는 이전 값을 통째로 덮어쓰며 null은 삭제, undefined는 유지합니다. UI 토글은 현재 remove 목록을 먼저 읽어 ["edit", "bash"]로 병합해 기록해야 합니다!',
     },
   },
+  ru: {
+    actionsLabel: 'Действия с реестром и конфигурацией',
+    actionsToolbarAria: 'Действия лаборатории: реестр extension-ов и конфигурация агента',
+    btnInplaceReload: 'Install с перезагрузкой на месте',
+    btnUninstallReinstall: 'uninstall, затем install (переезд в конец)',
+    btnPlanMode: 'Включить пресет Plan Mode',
+    btnRemoveOverwrite: 'Демо бага перезаписи цепочки {remove}',
+    btnBaseline: 'Сбросить к базовому состоянию',
+    timingLabel: 'Точка наблюдения hot reload',
+    timingAria: 'Переключатель момента hot reload относительно фазы',
+    timingMidPhase: 'Посреди фазы (сохраняет стартовый snapshot)',
+    timingNextPhase: 'Следующая фаза (читает новый snapshot)',
+    pipelineTitle: '4-ШАГОВЫЙ PIPELINE РАЗРЕШЕНИЯ PI.AGENT (D.7.3 · вычисляется по требованию, на диск не пишется)',
+    storedAgentLabel: 'pi.agent на диске',
+    step1Title: 'Выбрать extension-ы по порядку',
+    step2Title: 'Заменить дубликаты на месте (побеждает последний)',
+    step3Title: 'Обернуть победившие tools по имени',
+    step4Title: 'Отфильтровать итоговые tools и секции',
+    sectionOrderPrefix: 'Порядок секций: ',
+    registryTitle: 'ПОРЯДОК УСТАНОВКИ В РЕЕСТРЕ В ПАМЯТИ (ПОЗИЦИЯ = ПРИОРИТЕТ)',
+    systemDiffTitle: 'ПОЗИЦИОННЫЙ DIFF PI.SYSTEM И ВЛИЯНИЕ НА КЭШ (D.7.7)',
+    notes: {
+      baseVenv: 'Заменяет bash на месте',
+      baseTiming: 'Оборачивает победивший bash по имени',
+      inplaceVenv: 'Install с тем же именем заменяет v1→v2 на месте',
+      inplaceTiming: 'Продолжает оборачивать новый bash',
+      uninstallVenv: 'Теперь на позиции #1',
+      uninstallCoding: 'После uninstall переустановлен в конец!',
+      planExt: 'Extension Plan Mode из примера 27',
+    },
+    wrappedTiming: (ownerVer) => `${ownerVer} + обёртка timing`,
+    baseline: {
+      storedAgent: '{ model: "claude-sonnet-4-5" } // extensions/tools не заданы → следуем умолчаниям host',
+      bashOwner: 'venv v1 (заменяет coding на месте)',
+      sysLabel: 'Базовый pi.system #10 (без изменений новая запись не добавляется)',
+      cacheStatus: 'Prompt Cache HIT (стабильная база)',
+      timingSummary:
+        'По умолчанию более поздние extension-ы (venv) заменяют одноимённые tools на месте, а обёртки (timing) декорируют итогового победителя.',
+      invariant:
+        'pi.agent хранит только имена, а не код; разрешение строго выполняется в 4 шага: выбрать extension-ы по порядку → собрать и перезаписать дубликаты на месте → обернуть победителей → отфильтровать tools.',
+    },
+    inplaceReload: {
+      storedAgent: '{ model: "claude-sonnet-4-5" } // ноль записей на диск! Hot reload никогда не трогает pi.agent',
+      bashOwner: (activeVer) => `venv ${activeVer} (тот же слот, переопределение на месте)`,
+      midSysLabel: 'Посреди фазы: нового pi.system нет (продолжаем использовать стартовый snapshot v1)',
+      midSysJson:
+        '// Активный pi.tool / фаза сохраняет snapshot реестра со старта → возвращает "v1" и никогда не прерывается',
+      nextSysLabel: 'Следующая фаза · всего 1 локальный позиционный diff (порядок секций полностью сохранён)',
+      nextSysJson:
+        '{ "sections": { "venv_env": "<venv_env>python 3.13 (v2)</venv_env>" } } // preamble и cwd остаются на своих местах',
+      midCacheStatus: 'Prompt Cache 100% HIT (snapshot фазы закреплён на v1)',
+      nextCacheStatus: 'Prompt Cache HIT по префиксу (хвостовая секция пропатчена на месте)',
+      midTimingSummary:
+        'Взгляд посреди фазы: выполняющиеся tool call-ы всё ещё держат стартовый snapshot v1 и возвращают "v1"; install с тем же именем никогда не шлёт signal и не прерывает текущую работу.',
+      nextTimingSummary:
+        'Взгляд в следующей фазе: новая фаза получает snapshot v2, а порядок extension-ов и слоты остаются нетронутыми; если текст секции изменился, добавляется всего 1 патч по одному ключу.',
+      midInvariant:
+        'Install(v2) с тем же именем посреди выполнения никогда не прерывает активную фазу (D.7.8): поиск, hook-и, выполнение и завершение в пределах одной фазы остаются закреплены за одним snapshot реестра (v1).',
+      nextInvariant:
+        'Install с тем же именем заменяет на месте и сохраняет порядок установки, так что приоритет tools, цепочки обёрток и порядок секций остаются стабильными, а префикс Prompt Cache не ломается!',
+    },
+    uninstallReinstall: {
+      storedAgent: '{ model: "claude-sonnet-4-5" } // следует порядку установки по умолчанию в host',
+      midCodingSelected: 'coding (v1 · snapshot закреплён)',
+      nextCodingSelected: 'coding (v2 · побеждает, будучи в конце!)',
+      midBashOwner: 'venv v1 (активная фаза не изменилась)',
+      nextBashOwner: 'coding v2 (разворачивает ситуацию и переопределяет venv!)',
+      nextBashWrapped: 'coding v2 + обёртка timing (победитель сменился!)',
+      midSysLabel: 'Посреди фазы: ещё не закоммичено (сохраняется старый порядок snapshot)',
+      midSysJson: '// Последствия переупорядочивания проявятся разом при следующем prepare генерации',
+      nextSysLabel1: 'Запись переупорядочивания 1/2 (очищает все старые секции)',
+      nextSysLabel2: 'Запись переупорядочивания 2/2 (пересобирает всё в новом порядке · src/harness/prompt.ts)',
+      midCacheStatus: 'В активной фазе ещё валиден (в следующей фазе гарантированный miss)',
+      nextCacheStatus: 'Prompt Cache MISS (переупорядочивание секций вынуждает полную перезапись двумя записями!)',
+      midTimingSummary:
+        'Текущая фаза ещё не выполнила повторное разрешение и видит старый порядок; как только начнётся следующая фаза, последствия переупорядочивания проявятся.',
+      nextTimingSummary:
+        'Uninstall и повторный install сдвигают coding в конец реестра: bash из coding теперь переопределяет bash из venv, а изменённый порядок секций вынуждает Harness выпустить две записи pi.system, полностью сбрасывая Prompt Cache!',
+      invariant:
+        'Никогда не заменяйте hot reload связкой uninstall + install! Позиция равна приоритету: переезд в конец меняет победителей среди одноимённых tools, а один diff не умеет перемещать секции — приходится делать «удалить всё + пересобрать всё» в двух записях pi.system, что инвалидирует Prompt Cache.',
+    },
+    planMode: {
+      filteredRead: 'read (сохраняется в порядке сохранённого списка)',
+      filteredSubmitPlan: 'submit_plan (добавлен)',
+      enterSysLabel: 'Вход в Plan Mode · один инкрементальный pi.system (пример 27)',
+      enterSysJson:
+        '{ "sections": { "plan_mode": "<plan_mode>Read-only planning...</plan_mode>" }, "toolsAdded": ["submit_plan"], "toolsRemoved": ["write","edit","bash"] }',
+      exitSysLabel: 'При выходе: configure({ extensions: null, tools: null })',
+      cacheStatus: 'Prompt Cache HIT по префиксу (добавляется/удаляется только хвостовой plan_mode)',
+      timingSummary:
+        'Plan Mode никогда не изменяет реестр; он лишь записывает имена через configure(). preamble / cwd / read остаются на своих местах, и префикс кэша не страдает.',
+      invariant:
+        'Best practice из примера 27: входите в read-only планирование через extensions: { add: [Plan] } плюс явный список tools; добавляется всего 1 лёгкий системный патч, а передача null при выходе восстанавливает умолчания host.',
+    },
+    removeOverwrite: {
+      storedAgent:
+        'Вызов 1: configure({ tools: { remove: ["edit"] } }) → вызов 2: configure({ tools: { remove: ["bash"] } }) ⇒ на диске только { tools: { remove: ["bash"] } }!',
+      editOwner: 'coding v1 (неожиданно восстановлен!)',
+      editWrapped: 'coding v1 (больше не фильтруется)',
+      bashWrapped: 'venv v1 + обёртка timing (будет отфильтрован)',
+      filteredEditWarn: 'edit ⚠ неожиданно снова доступен модели!',
+      sysLabel: 'Патч pi.system после вызова 2 (edit появляется в toolsAdded!)',
+      sysJson:
+        '{ "toolsAdded": ["edit"], "toolsRemoved": ["bash"] } // Два вызова { remove } НЕ накапливаются!',
+      cacheStatus: 'Колебание объявлений tools (edit неожиданно вернулся и изменил список tools)',
+      timingSummary:
+        'configure() заменяет каждое поле целиком — списки { remove } никогда не накапливаются! Удалив edit, а затем bash, вы получите удалённым только bash, и edit снова станет виден модели.',
+      invariant:
+        'Подводный камень спецификации §2.2: каждое переданное в configure() поле целиком заменяет прежнее значение (null очищает, undefined сохраняет). UI-переключатели должны сначала прочитать текущий список remove и записать объединённый ["edit", "bash"]!',
+    },
+  },
 }

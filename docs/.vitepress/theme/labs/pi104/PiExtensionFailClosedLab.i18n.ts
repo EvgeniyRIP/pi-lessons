@@ -605,4 +605,130 @@ export const PI_EXTENSION_FAIL_CLOSED_LAB_COPY: Record<SiteLocale, PiExtensionFa
       }`
     },
   },
+  ru: {
+    presetsLabel: 'Сценарии',
+    presetsToolbarAria: 'Классические сценарии dispatch в extensions',
+    presets: {
+      fig59: 'Рис. 5.9: A изменяет input, B блокирует',
+      toolThrow: 'Fail-Closed: tool_call бросает исключение',
+      msgThrow: 'Fail-Open: message_end бросает исключение',
+      printConfirm: 'Режим print: тихий отказ confirm',
+    },
+    eventLabel: 'Событие',
+    eventAria: 'Тип диспетчеризуемого события',
+    runModeLabel: 'Режим запуска',
+    runModeAria: 'Режим запуска сессии',
+    extALabel: 'Поведение Ext A',
+    extBLabel: 'Поведение Ext B',
+    actionItems: [
+      { value: 'allow', label: 'Разрешить (undefined)' },
+      { value: 'mutate', label: 'Изменить event.input / payload' },
+      { value: 'confirm', label: 'Вызвать ctx.ui.confirm()' },
+      { value: 'block', label: 'Вернуть block / перехват' },
+      { value: 'throw', label: 'Бросить Error' },
+    ],
+    confirmSwitchAria: 'Пользователь подтверждает диалог в интерактивном режиме',
+    confirmApproveLabel: 'Подтвердить диалог (true)',
+    confirmNoUiLabel: 'Нет UI: confirm всегда false',
+    policyFailClosed: 'Политика исключений: Fail-Closed (2 исключения из 41)',
+    policyFailOpen: 'Политика исключений: Fail-Open (39 из 41 по умолчанию)',
+    outcomeToolRuns: 'execute() будет выполнен',
+    outcomeToolSkipped: 'execute() пропущен · isError: true',
+    outcomeBashRuns: 'Запуск локального / подменённого shell',
+    outcomeBashSkipped: 'Локальный shell не выполнен',
+    outcomeFlowContinues: 'Основной поток продолжается',
+    outcomeFlowShortCircuit: 'Цепочка прервана досрочно',
+    stage1Title: 'Этап 1 · вход перед dispatch',
+    stage1ToolChip: 'validateToolArguments() пройдена',
+    stage1ToolDesc: 'Валидация по TypeBox Schema выполняется до цепочки extensions и после неё никогда не повторяется.',
+    stage1OtherDesc: 'Последовательно ожидает каждый handler в порядке загрузки extensions.',
+    stage2Title: 'Этап 2 · Ext A (загружено первым)',
+    stage3Title: 'Этап 3 · Ext B (загружено вторым)',
+    stage4Title: 'Этап 4 · итоговый вывод AgentSession / agent-loop',
+    skippedChip: 'Не выполнено (досрочное прерывание)',
+    skipWhyThrew: (event) => `${event} использует Fail-Closed; исключение Ext A прервало цепочку dispatch.`,
+    skipWhyShortCircuit: 'Ext A прервал цепочку и вернулся досрочно; последующие handlers не выполнятся.',
+    allowChip: 'Вернуть undefined',
+    allowDetail: (name) => `${name} не перехватил событие; dispatch продолжается.`,
+    mutateToolChip: 'Изменить event.input на месте',
+    mutateToolDetail: (name) =>
+      `${name} изменил event.input (например, добавил лишние поля или переписал command) и вернул undefined. Внимание: валидация по TypeBox Schema НЕ запускается повторно (types.ts:1211)!`,
+    mutateBashChip: 'Вернуть { operations }',
+    mutateBashDetail: (name) =>
+      `${name} вернул подменённый backend выполнения { operations } (например, SSH / sandbox VM); user_bash берёт первый возвращённый результат и останавливает последующие handlers.`,
+    mutateInputChip: 'Цепочечная перезапись transform',
+    mutateInputDetail: (name) =>
+      `${name} вернул { action: "transform", text }; переписанный текст передаётся следующему handler.`,
+    mutateMessageChip: 'Цепочечная замена сообщения',
+    mutateMessageDetail: (name) =>
+      `${name} вернул замену { message } с той же ролью; смена role отклоняется с ошибкой.`,
+    confirmDeniedReasonUserBash: 'Команда пользователя не была одобрена',
+    confirmDeniedReasonOther: 'confirm вернул false; handler активно заблокировал вызов',
+    confirmDeniedUserChip: 'confirm() → false (пользователь отказал)',
+    confirmDeniedNoUiChip: 'confirm() → false (тихо, без UI)',
+    confirmDeniedUserDetail: (name, mode, reason) =>
+      `${name} показал запрос подтверждения в режиме ${mode}, его отклонили, и handler вернул результат block (${reason}).`,
+    confirmDeniedNoUiDetail: (name) =>
+      `${name} не проверил сначала ctx.hasUI: в режиме print/json noOpUIContext заставляет ctx.ui.confirm() молча и сразу резолвиться в false, блокируя вызов!`,
+    confirmApprovedRpcChip: 'RPC confirm() → true',
+    confirmApprovedTuiChip: 'TUI confirm() → true',
+    confirmApprovedRpcDetail: (name) =>
+      `${name} отправил extension_ui_request, получил true от RPC-клиента и разрешил выполнение.`,
+    confirmApprovedTuiDetail: (name) =>
+      `${name} получил одобрение пользователя (true) в интерактивном терминале и разрешил выполнение.`,
+    blockToolChip: '{ block: true }',
+    blockToolDetail: (name) =>
+      `${name} вернул { block: true, reason: "bash was not approved" }; первый block сразу останавливает последующие handlers.`,
+    blockBashChip: 'Вернуть подменённый { result }',
+    blockBashDetail: (name) =>
+      `${name} вернул полный { result }, перехватив выполнение в локальном shell; побеждает первый возвращённый результат, последующие handlers не выполняются.`,
+    blockInputChip: '{ action: "handled" }',
+    blockInputDetail: (name) =>
+      `${name} вернул handled, остановив распространение к последующим handlers и к циклу модели.`,
+    blockMessageChip: 'Смена роли отклонена (без блокировки)',
+    blockMessageDetail:
+      'message_end поддерживает только замену с той же ролью, а не block; попытка сменить role логирует ошибку, и выполнение продолжается.',
+    throwToolChip: 'throw Error (Fail-Closed)',
+    throwToolDetail: (name) =>
+      `${name} бросил исключение: в emitToolCall нет try (runner.ts:1242), поэтому исключение минует error listeners и распространяется напрямую в _beforeToolCall → agent-loop.ts:769!`,
+    throwBashChip: 'Сообщить и пробросить (Fail-Closed)',
+    throwBashDetail: (name) =>
+      `${name} бросил исключение: emitUserBash сначала сообщает error listeners, затем пробрасывает его дальше (runner.ts:1285) — без отката к локальному выполнению!`,
+    throwOtherChip: 'Залогировать и пропустить (Fail-Open)',
+    throwOtherDetail: (name) =>
+      `${name} бросил исключение: runner сообщает { extensionPath, event, error, stack } error listeners, затем переходит к следующему handler (runner.ts:1104).`,
+    verdictSilentPrintConfirm:
+      'Ловушка тихой блокировки без UI: в режиме print / json ctx.hasUI === false, поэтому noOpUIContext заставляет ctx.ui.confirm() сразу резолвиться в false! Если extension разрешений не проверяет сначала ctx.hasUI, каждый защищённый инструмент отклоняется без какого-либо запроса.',
+    verdictFailClosedToolCall:
+      'Исключение Fail-Closed #1 (tool_call): в runner.ts:1242 нет блока try, поэтому исключения минуют error listeners, распространяются в agent-loop.ts:769, превращаются в результат инструмента с isError: true, и execute() пропускается!',
+    verdictFailClosedUserBash:
+      'Исключение Fail-Closed #2 (user_bash): runner.ts:1285 сначала сообщает error listeners, а затем пробрасывает исключение — TUI/RPC никогда не откатывается к выполнению в локальном shell!',
+    verdictFailOpen: (event) =>
+      `Правило Fail-Open по умолчанию (остальные 39 событий): когда handler ${event} бросает исключение, ExtensionRunner сообщает { extensionPath, event, error, stack }, пропускает его и продолжает последующие handlers и основной поток (runner.ts:1104).`,
+    verdictBlockedToolCall: (blockReason) =>
+      `execute() заблокирован: agent loop превращает { block: true, reason: "${blockReason}" } в обычный неудачный результат инструмента (isError: true); модель видит эту причину (по умолчанию "Tool execution was blocked", если она не указана).`,
+    verdictMutatedToolCall:
+      'Предупреждение: повторная валидация схемы пропущена. validateToolArguments() уже выполнилась до dispatch tool_call; изменение event.input на месте НЕ запускает валидацию TypeBox повторно (types.ts:1211), и изменённые аргументы идут прямо в execute()!',
+    verdictAllowed:
+      'Ext A → Ext B ожидаются по порядку без сигнала блокировки; целевая операция выполняется как обычно.',
+    formatStage4Code: ({ event, executeRuns, mutated, blockReason, reportedToErrorListener }) => {
+      if (event === 'tool_call') {
+        return executeRuns
+          ? `beforeToolCall → allow → execute(toolCallId, ${mutated ? 'mutatedInput /* не перепроверен TypeBox! */' : 'validatedArgs'})\nРезультат: возвращается обычный ToolResult`
+          : `createErrorToolResult("${blockReason}")\nisError: true · execute() пропущен · errorListener ${
+              reportedToErrorListener ? 'записал' : 'не сработал (нет try в runner.ts:1242)'
+            }`
+      }
+      if (event === 'user_bash') {
+        return executeRuns
+          ? `emitUserBash → ${mutated ? 'выполнение через { operations }, возвращённые handler' : 'запуск локального executeBash()'}`
+          : `emitUserBash → заблокирован / проброшен (${blockReason}) · без отката к локальному bash`
+      }
+      return `emit("${event}") → ${
+        executeRuns
+          ? 'основной поток продолжается (бросившие исключение handlers сообщены в errorListener и пропущены)'
+          : `завершено досрочно (${blockReason})`
+      }`
+    },
+  },
 }

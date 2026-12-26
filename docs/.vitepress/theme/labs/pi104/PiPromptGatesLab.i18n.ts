@@ -630,4 +630,139 @@ export const PI_PROMPT_GATES_COPY: Record<SiteLocale, PiPromptGatesCopy> = {
       g10NoteStarted: '시스템 프롬프트 섹션이 변경된 경우에만 첫 항목에 prompt patch가 포함됨',
     },
   },
+  ru: {
+    presetsLabel: 'Быстрые пресеты',
+    presetsToolbarAria: 'Пресеты для быстрой проверки preflight-gates',
+    presets: {
+      'ext-streaming': 'Демо: команда extension во время streaming',
+      'compaction-first': 'Демо: compaction бросает исключение раньше streaming',
+      'skill-order': 'Демо: input hook до раскрытия skill',
+      'settled-defer': 'Демо: отложено внутри agent_settled',
+    },
+    inputKindLabel: 'Тип ввода',
+    inputKindAria: 'Выбрать тип ввода',
+    inputKindOptions: {
+      plain: 'Обычный текст',
+      'ext-cmd': '/ext-cmd — команда extension',
+      skill: '/skill:foo',
+      template: '/template — шаблон prompt',
+      'input-handled': 'input hook возвращает handled',
+    },
+    switches: {
+      isStreamingAria: 'Переключить состояние streaming isStreaming',
+      streamingBehaviorAria: 'Политика очереди при streaming — streamingBehavior',
+      manualCompactionAria: 'Переключить состояние ручной compaction manualCompactionInProgress',
+      inAgentSettledAria: 'Смоделировать вызов внутри callback agent_settled',
+      inAgentSettledLabel: 'Внутри callback agent_settled',
+    },
+    cards: {
+      dispositionTitle: 'PROMPT DISPOSITION',
+      deferredAtEntry: 'Отложено на входе (:1955)',
+      stoppedAtGate: (gate) => `Остановлено на gate ${gate}`,
+      diffTitle: 'Входной текст на gate 3 vs gate 4',
+      gate3SeenLabel: 'Что видит input hook на gate 3',
+      gate4ExpandedLabel: 'После раскрытия на gate 4',
+    },
+    entryGuard: {
+      activeChip: 'Отложено',
+      inactiveChip: 'Продолжает',
+      title: 'Входной guard · сейчас срабатывают listeners agent_settled? (:1955)',
+      description:
+        'Если true, вызов ставится в очередь отложенных и перезапускается после возврата всех listeners, без ошибки streaming.',
+    },
+    ladderAria: 'Лестница preflight из 10 gates в prompt()',
+    statusLabels: {
+      passed: 'Пройден',
+      stopped: 'Сработал',
+      error: 'Исключение',
+      deferred: 'Отложен',
+      skipped: 'Пропущен',
+    },
+    samples: {
+      plain: {
+        raw: 'Помоги проверить src/core/agent-session.ts',
+        expanded: 'Помоги проверить src/core/agent-session.ts',
+        tag: 'Обычный prompt пользователя',
+      },
+      'ext-cmd': {
+        raw: '/ext-cmd status',
+        expanded: '(Раскрытие не выполнялось; выполнено напрямую handler-ом команды extension)',
+        tag: 'Slash-команда extension',
+      },
+      skill: {
+        raw: '/skill:foo проверь текущий diff',
+        expanded: '<skill name="foo">…тело skill…</skill>\nпроверь текущий diff',
+        tag: 'Вызов skill',
+      },
+      template: {
+        raw: '/template review-pr #104',
+        expanded: 'Проверь каждый граничный случай PR #104 по чек-листу code review…',
+        tag: 'Шаблон prompt',
+      },
+      'input-handled': {
+        raw: 'Запустить команду-шорткат extension',
+        expanded: '(input hook вернул { action: "handled" }, досрочный выход)',
+        tag: 'Перехвачено input hook',
+      },
+    },
+    evaluation: {
+      settledSummary:
+        'Вызов prompt() во время работы listeners agent_settled сразу откладывает preflight до возврата всех listeners (CA/src/core/agent-session.ts:1955) и возвращает PromptDisposition: "deferred", а не бросает исключение из-за текущего streaming или флагов состояния.',
+      settledDetailLine:
+        'deferred · ожидание опустошения очереди listeners agent_settled перед повторным входом в 10 gates',
+      extCmdSummary:
+        'Gate 1 выполняется раньше ручной compaction (gate 2) и проверки streaming (gate 5): даже когда агент стримит или вручную выполняет compaction, подходящая /ext-cmd выполняется сразу и возвращает "handled". Учтите, что steer()/followUp() не позволяют ставить команды extensions в очередь.',
+      extCmdDetailLine: 'Выполнен handler команды extension · gates streaming и compaction пропущены',
+      compactionSummary:
+        'Gate 2 выполняется раньше проверки очереди streaming (gate 5): даже если передан streamingBehavior: "steer" или "followUp", активная ручная compaction сначала бросает Cannot submit a prompt while compaction is in progress…, а не ставит в очередь.',
+      inputHandledSummary:
+        'Gate 3 запускает событие input extension до раскрытия skill/template (CA/src/core/agent-session.ts:1978). Как только handler возвращает { action: "handled" }, prompt() сразу выходит с "handled" и пропускает все оставшиеся 7 gates.',
+      inputHandledDetailLine: 'Input hook extension вернул handled · досрочный выход',
+      streamingSteerSummary:
+        'Gate 5 видит, что агент стримит, а streamingBehavior равен "steer": текст после input hook и раскрытия skill/template попадает в очередь agent.steer() и возвращается "queued" — он ждёт завершения текущего пакета инструментов, чтобы быть внедрённым в следующий ход.',
+      streamingFollowUpSummary:
+        'Gate 5 видит, что агент стримит, а streamingBehavior равен "followUp": раскрытый текст попадает в очередь agent.followUp() и возвращается "queued" — он ждёт, пока текущий run полностью не станет idle.',
+      streamingNoneSummary:
+        'Gate 5 видит, что агент стримит, а вызывающий код не указал streamingBehavior (none), поэтому сразу бросается исключение. Клиенты обязаны явно указывать steer или followUp для любого prompt(), который может прийти посреди run.',
+      expansionNoteSkill: (raw) =>
+        `Ключевой порядок: input hook на gate 3 первым видит сырой текст "${raw}", а раскрытие в тело skill происходит только на gate 4. `,
+      expansionNoteTemplate: (raw) =>
+        `Ключевой порядок: input hook на gate 3 первым видит сырой текст "${raw}", а раскрытие шаблона происходит только на gate 4. `,
+      startedSummary:
+        'Все 10 preflight-gates пройдены по порядку: gate 9 (before_agent_start) выполняется раньше gate 10 (нормализация изображений), поэтому handler, переключающий модель, управляет и конфигурацией масштабирования изображений; в конце выполняется _runAgentPrompt() и возвращается "started".',
+    },
+    gates: {
+      g1Title: '1 · текст начинается с / и совпадает с командой extension',
+      g1Detail: 'Запустить handler команды extension (до проверок compaction и streaming)',
+      g1NoteExtCmd: 'Совпала /ext-cmd; выполняется сразу, даже во время streaming или compaction',
+      g2Title: '2 · активен manualCompactionInProgress',
+      g2Detail: 'Отклонять обычную отправку prompt, пока идёт ручная compaction',
+      g2NoteStopped: 'Бросает исключение до gate 5; в очередь steer/followUp не попадает',
+      g3Title: '3 · событие input extension (:1978)',
+      g3Detail: 'continue · transform текста/изображений · handled',
+      g3NoteRaw: (raw) => `Получен сырой текст "${raw}" (ещё не раскрыт)`,
+      g3NoteHandled: 'Handler extension вернул handled; досрочный возврат',
+      g4Title: '4 · раскрыть /skill:name, затем шаблоны prompt',
+      g4Detail: 'Переписывает текст prompt на месте без досрочного выхода',
+      g4NoteSkill: '/skill:foo раскрыт в тело инструкций skill',
+      g4NoteTemplate: '/template раскрыт в полный prompt шаблона',
+      g5Title: '5 · агент сейчас стримит (isStreaming)',
+      g5Detail: 'steer → agent.steer; followUp → agent.followUp',
+      g5Outcome: '"queued" или исключение, если streamingBehavior не указан',
+      g5NoteNone: 'streamingBehavior не передан; бросается ошибка',
+      g5NoteQueued: (behavior) => `Поставлено в очередь ${behavior}`,
+      g6Title: '6 · сбросить отложенные bash и custom-сообщения',
+      g6Detail: 'Не даёт записям !cmd оказаться между tool call и его tool result',
+      g7Title: '7 · модель выбрана и credentials настроены',
+      g7Detail: 'Проверяет активную модель и состояние auth/OAuth provider-а',
+      g8Title: '8 · _checkCompaction(last assistant, false)',
+      g8Detail: 'Проверяет порог перед отправкой prompt, чтобы решить, нужна ли сначала автоматическая compaction',
+      g9Title: '9 · extension before_agent_start (:2045)',
+      g9Detail: 'Изменить systemPromptOptions · внедрить сообщения · переопределить system prompt',
+      g9NoteStarted: 'Выполняется до нормализации изображений; переключение модели обновляет и параметры масштабирования',
+      g10Title: '10 · нормализовать изображения · собрать массив сообщений',
+      g10Detail: '[prompt patch?, user, сообщения nextTurn, сообщения extensions]',
+      g10NoteStarted: 'Первый элемент содержит prompt patch, только если изменились секции system prompt',
+    },
+  },
 }

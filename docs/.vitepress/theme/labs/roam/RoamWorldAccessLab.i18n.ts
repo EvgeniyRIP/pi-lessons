@@ -672,4 +672,140 @@ export const ROAM_WORLD_ACCESS_LAB_COPY: Record<SiteLocale, RoamWorldAccessLabCo
         '소유자(Owner / Admin)는 전체 트리에서 최고 권한을 상속받습니다. Admin은 Session Private 울타리에 차단되지 않으며 보이는 모든 Thing을 읽기·사용·쓰기할 수 있습니다 (txCheckWrite: allow).',
     },
   },
+  ru: {
+    presets: {
+      groupAria: 'Пресеты типичных сценариев доступа и наследования',
+      label: 'Быстрые пресеты',
+      ruleCMachine: 'Правило (c) vs here: true',
+      privateFence: 'Ограда Private блокирует посетителя',
+      deviceLock: 'Device Lock пробивает Quiet Place',
+      elevationLift: 'Elevation снимает лимит правила (c)',
+    },
+    callers: {
+      label: 'Личность вызывающего',
+      aria: 'Выбрать точку зрения вызывающего',
+      owner: 'Владелец (Owner / Admin)',
+      sessionEditor: 'Редактор проекта (Human Editor)',
+      participant: 'Посетитель проекта (Participant)',
+      sessionAgent: 'Агент сессии (agents · Editor)',
+    },
+    things: {
+      label: 'Целевой Thing',
+      aria: 'Выбрать тип целевого Thing',
+      projectDoc: 'Документ спецификации проекта (Additive · Read/Edit)',
+      codingTools: 'Набор coding tools (override: true · Use/Edit)',
+      machine: 'Локальная машина (Machine · here: true Use)',
+    },
+    switches: {
+      privateAria: 'Пометить Session как Private',
+      privatePrefix: 'Пометить Session как private (',
+      privateSuffix: ')',
+      quietAria: 'Отключить наследование Project как Quiet Place',
+      quietPrefix: 'Отключить наследование Project (',
+      quietSuffix: ')',
+      alterAria: 'Скрыть или переопределить этот Thing на уровне Project',
+      alterLabel: 'Скрыть или переопределить Thing на уровне Project',
+      lockAria: 'Включить Device Policy lock: true',
+      lockPrefix: 'Device Policy lock (',
+      lockSuffix: ')',
+      elevationAria: 'Выдать временный Elevation Admin',
+      elevationPrefix: 'Выдать временное повышение прав (',
+      elevationSuffix: ')',
+    },
+    thingKindLabels: {
+      projectDoc: 'Additive · дом: Project (Read / Edit)',
+      codingTools: 'override: true · дом: Global (Use / Edit)',
+      machine: 'Machine · дом: Global (Read / Use[people, atLeast:editor, here:true] / Work[agents])',
+    },
+    hereUncappedTick: 'Use (here: true · оценивается по неограниченному through.role=editor)',
+    hiddenReasons: {
+      quietPlace: 'Project включает Quiet Place (showsThings = false), блокируя наследование от Global',
+      projectDisabledGlobal: 'Project явно скрыл или отключил этот Global Thing',
+      projectDisabledAdditive: 'Project скрыл или отключил этот Additive-документ',
+    },
+    wires: {
+      globalToProject: {
+        startsAtProject: 'Этот Thing создан на уровне Project (связь с Global не используется)',
+        punchedThrough: 'Device Policy lock: true принудительно пробивает Quiet Place / скрытие через override',
+        blocked: (quiet) =>
+          `Заблокировано на границе Project (${quiet ? 'showsThings = false' : 'отключено на уровне Project'})`,
+        overridden: 'override: true заменён на уровне Project собственной версией webshop',
+        normal: 'Обычное наследование Global → Project',
+      },
+      projectToSession: {
+        upstreamBlocked: 'Заблокировано выше; не видно со стороны Session (возвращается непрозрачный denied)',
+        privateBlocked: 'Ограда Private у Session блокирует унаследованные внешние человеческие роли',
+        autoPrivateAdmin:
+          'Агент получил Elevation Admin выше; closeOutside() автоматически ставит ограду Private на Session',
+        adminThroughPrivate: 'Роль Admin проходит сквозь ограду Private у Session',
+        sessionAgentInside: 'Agent, принадлежащий сессии, живёт внутри ограды и не блокируется Private',
+        normal: 'Обычная доставка Project → Session',
+      },
+    },
+    cascadeAria: 'Трёхуровневая цепочка наследования рабочих пространств',
+    cascadeTitle: 'ТРЁХУРОВНЕВАЯ ЦЕПОЧКА НАСЛЕДОВАНИЯ (ACCESSHERE · GLOBAL → PROJECT → SESSION)',
+    nodes: {
+      thingHome: 'Дом Thing',
+      rootWorkspace: 'Корневое пространство',
+      globalLockedDesc: 'Device Policy выдаёт обязательную блокировку политики lock: true',
+      globalDefaultDesc: 'Начальные Thing по умолчанию и область владельца Global Admin',
+      projectBlockedChip: 'Заблокировано',
+      projectOverrideChip: 'заменено через override',
+      projectQuietChip: 'Quiet Place',
+      projectPassChip: 'Пропускает',
+      projectParticipantDesc: 'Роль посетителя Participant привязана к этому пространству',
+      projectEditorDesc: 'Роль Human Editor привязана к этому пространству (роли в Global нет)',
+      projectDefaultDesc: 'Участники проекта и область локального документа спецификации',
+      sessionPrivateChip: 'Ограда Private',
+      sessionNormalChip: 'Обычное наследование',
+      sessionAutoPrivateDesc:
+        'Поскольку Session Agent получил Elevation Admin выше, closeOutside() автоматически подняла ограду Private',
+      sessionAgentDesc: 'Agent, принадлежащий сессии (Editor), выполняется внутри этой границы',
+      sessionDefaultDesc: 'Итоговая точка вынесения решения accessHere',
+    },
+    answerTitle: 'ЖИВАЯ ОЦЕНКА ACCESSHERE (ANSWER)',
+    emptyTicks: 'Нет (пустое множество)',
+    oracle: {
+      title: 'ZERO EXISTENCE ORACLE',
+      activeChip: 'Единый denied активен',
+      standbyChip: 'Срабатывает при отказе',
+      copyPrefix: 'Независимо от того, ',
+      missingStrong: 'отсутствует ли целевой Thing (не существует)',
+      mid1: ', ',
+      hiddenStrong: 'скрыт ли он Quiet Place или override на уровне Project',
+      mid2: ' или вызывающий ',
+      unauthStrong: 'не авторизован за оградой Private',
+      mid3: ', Pi Roam всегда возвращает один и тот же код ошибки ',
+      copySuffix: ' с пустым payload.',
+      rowMissing: 'отсутствует (неизвестный ID)',
+      rowHidden: 'скрыт (Quiet Place / hidden)',
+      rowUnauthorized: 'не авторизован (ограда Private)',
+      foot: 'В результате неавторизованные посетители или вредоносные расширения не могут по различиям в ошибках определить существование приватных пространств или скрытых плагинов.',
+    },
+    invariantPrefix: 'Вердикт доступа и наследования: ',
+    invariants: {
+      blockedByPrivate:
+        'Инвариант ограды Private: как только Session помечена Private, унаследованные сверху человеческие роли (Editor / Participant) останавливаются на границе (видимыми остаются только Admin и Agent, принадлежащий сессии); кроме того, accessHere возвращает один и тот же denied для отсутствующих, скрытых и неавторизованных случаев, устраняя побочные каналы существования (Zero Existence Oracle).',
+      blockedAtProject: (reason) =>
+        `Инвариант блокировки наследования: ${reason}. Без Device Policy lock: true дочерние пространства не видят этот Thing, а API возвращает лишь неразличимый непрозрачный denied (Zero Existence Oracle).`,
+      punchedThroughByLock:
+        'Инвариант блокировки Device Policy (lock: true): Thing, заблокированные Device Policy, пробивают Quiet Place (showsThings = false), скрытие на уровне Project и замены через override: true, гарантируя, что глобальные инструменты безопасности и комплаенса нельзя незаметно удалить ни из одной сессии.',
+      hereUncapped:
+        'Правило (c) vs тонкая выдача here: true: когда человек-редактор Session/Project открывает Machine, унаследованную от Global, правило (c) ограничивает саму роль в Thing до participant (запрещая Edit), однако Machine.use объявляет atLeast: editor, here: true, поэтому Use выдаётся по неограниченному through.role = editor в текущем пространстве. Переключитесь на Participant, чтобы убедиться: при невыполнении atLeast: editor остаётся только Read.',
+      autoMarkedPrivate:
+        'Инвариант автоматической изоляции при повышении прав агента (elevations.ts closeOutside): выдача Elevation Admin агенту, принадлежащему сессии, на родительском пространстве выше его Session (Project / Global) автоматически помечает эту Session как Private, чтобы внешние участники без Admin не могли перехватить агента с повышенными правами через общую сессию; повышение прав людей не включает автоматический Private.',
+      elevated:
+        'Инвариант временного повышения прав (Elevation Admin): повышение сразу снимает ограничение правила (c) и открывает txCheckWrite; Session автоматически помечается Private, только если повышенные права получил агент сессии в области выше его Session.',
+      overriddenAtProject:
+        'Additive vs override: true: набор coding tools объявляет override: true, позволяя Project (webshop) заменить определение из Global версией конкретного проекта; Additive Thing, напротив, складываются рядом с записями предков, не изменяя их на месте.',
+      sessionAgent:
+        'Agent, принадлежащий сессии (audience: agents · Session Editor), работает внутри границы Session и никогда не блокируется Private; при доступе к Thing предков он так же ограничен правилом (c) до participant (txCheckWrite запрещает запись выше), а команды на Machine выполняет через тик Work с областью for: "agents".',
+      ruleCCapped:
+        'Действует ограничение правила (c): когда Editor дочернего пространства обращается к обычному Thing предка, его эффективная роль ограничена до participant (только Read/Use, txCheckWrite: denied), что не даёт изменять определения выше. Переключитесь на Machine, чтобы увидеть, как here: true выдаёт Use по неограниченному through.role.',
+      participant:
+        'Роль Participant уже ниже editor в текущем пространстве: она не может ни писать в Thing выше, ни получить Use на Machine (для этого нужно atLeast: editor, here: true), поэтому на Machine она получает только Read.',
+      owner:
+        'Владелец (Owner / Admin) наследует высшие привилегии по всему дереву: Admin проходит сквозь ограду Private у Session и может читать, использовать и записывать каждый видимый Thing (txCheckWrite: allow).',
+    },
+  },
 }

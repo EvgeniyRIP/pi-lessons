@@ -191,6 +191,19 @@ const KO_HISTORY_POINTS = buildHistoryPoints({
   seq6Note: '"celebrate" 추가 (턴 유휴)',
 })
 
+const RU_HISTORY_POINTS = buildHistoryPoints({
+  seq1Label: '— (инициализация разговора)',
+  seq1DeltaOp: 'tx.doc() ещё не вызывался',
+  seq1Note: 'Документ ещё не создан; чтение возвращает undefined',
+  seq2DeltaOp: 'Первое создание через tx.doc()',
+  seq2Note: 'При создании записывается полный base',
+  seq3Note: 'Добавлен "fix build"',
+  seq4Label: 'entry #7 · точка fork',
+  seq4Note: 'Добавлен "ship"',
+  seq5Note: 'Удалён "write docs"',
+  seq6Note: 'Добавлен "celebrate" (ход в простое)',
+})
+
 export const DURABLE_DOC_HISTORY_COPY: Record<SiteLocale, DurableDocHistoryLabCopy> = {
   en: {
     historyPolicyLabel: 'History policy (history)',
@@ -544,6 +557,96 @@ export const DURABLE_DOC_HISTORY_COPY: Record<SiteLocale, DurableDocHistoryLabCo
       part5: ' 호출은 읽기 시점에 저장소 기록 없이 즉시 변환하고, 첫 쓰기가 새 버전의 ',
       part6: '를 영속화하면 구버전 토큰은 ',
       part7: ' 오류로 거부됩니다.',
+    },
+  },
+  ru: {
+    historyPolicyLabel: 'Политика истории (history)',
+    historyPolicyAria: 'Политика истории документа',
+    historyLatest: 'latest (только текущее)',
+    historyRewindable: 'rewindable (перемотка во времени)',
+    forkPolicyLabel: 'Политика fork (fork)',
+    forkPolicyAria: 'Политика копирования при fork',
+    checkpointPolicyLabel: 'Политика checkpoint (checkpointWhen)',
+    checkpointPolicyAria: 'Политика срабатывания checkpoint',
+    checkpointOff: 'Выкл.',
+    checkpointEvery2: 'Каждые 2 delta',
+    checkpointIdle: 'В простое',
+    migrateSwitchLabel: 'Запустить ленивую миграцию v1→v2',
+    cursorLabel: 'Курсор времени для fork / snapshotAsOf(E) (SEQ 1–6)',
+    cursorSliderAria: 'Seq курсора fork и snapshotAsOf',
+    cursorThumbAria: 'Перетащите, чтобы сдвинуть seq курсора fork и snapshotAsOf',
+    formatCursorSeq: (seq) => `seq ${seq} · ${RU_HISTORY_POINTS[seq - 1]?.entryLabel ?? ''}`,
+    compilerNotice:
+      'Ограничение компилятора: fork: "asOf" допустим только с history: "rewindable"; автоматически переключено на "current".',
+    noCheckpointTitle: '⚠️ Нет checkpoint — нет предела: ',
+    noCheckpointBeforeCode: 'Если ',
+    noCheckpointAfterCode:
+      ' не задан, base записывается лишь один раз при создании (seq 2), а каждая последующая запись — это delta. Хранилище никогда не создаёт base автоматически, поэтому цепочки replay и объём на диске неограниченно растут на протяжении всей жизни документа!',
+    semanticsBadges: {
+      latestCurrent: 'Комбинация #2 · conv / latest / current (черновики, ревью)',
+      latestInitial: 'Комбинация #3 · conv / latest / initial (pi.live / pi.inbox / pi.usage / pi.provider)',
+      rewindableAsOf: 'Комбинация #4 · conv / rewindable / asOf (pi.agent / app.plan)',
+      rewindableCurrent: 'Комбинация #5 · conv / rewindable / current',
+      rewindableInitial: 'Комбинация #6 · conv / rewindable / initial',
+    },
+    historyPoints: RU_HISTORY_POINTS,
+    reasonFirstBase: 'Первый tx.doc() всегда записывает base',
+    reasonCheckpointEvery2: 'checkpointWhen(deltasSinceBase >= 2) → true',
+    reasonCheckpointIdle: 'checkpointWhen(idle) → true',
+    formatReasonChordDelta: (deltasSinceBase) => `Chord delta (deltasSinceBase: ${deltasSinceBase})`,
+    v2FirstWriteLabel: 'первая запись v2',
+    reasonMigrationV2Base: 'Первая запись после смены версии 1 → 2 принудительно сохраняет base v2',
+    formatRevisionsTableHeading: (isRewindable) =>
+      isRewindable ? 'Таблица document_revisions (ID 4 · app.todos)' : 'Таблица document_revisions (ID 5 · latest doc)',
+    formatRetainedChip: (count) => `Сохранено строк: ${count}`,
+    formatPrunedChip: (count) => `Удалено строк: ${count}`,
+    v2WrittenChip: 'base v2 записан · старый токен v1 отклонён',
+    revisionsListAria: 'Сохранённые строки ревизий document_revisions',
+    colContent: 'Сохранённый payload (Chord op / полный JSON)',
+    colStatus: 'Статус',
+    statusPruned: 'Удалена',
+    statusRetained: 'Сохранена',
+    formatSnapshotHeading: (entryLabel) => `Путь replay для snapshotAsOf(${entryLabel})`,
+    formatHopsBadge: (count) => `Replay за шагов: ${count}`,
+    throwsErrorBadge: 'Выбрасывает ошибку',
+    snapshotNotCreatedPath: 'На seq 1 документа не существовало → snapshotAsOf() возвращает undefined (чтение никогда не создаёт документ)',
+    snapshotLatestErrorDetail:
+      'Политика latest хранит только самый новый base и последующие delta; более старые ревизии удаляются всеми тремя бэкендами хранилища при каждой записи нового base.',
+    formatReplayPathMigrated: (pathText) =>
+      `Цепочка replay: ${pathText} (строки v1 мигрируются на лету через migrate() токена v2, без записи в хранилище)`,
+    formatReplayPath: (pathText, rowCount) =>
+      `Цепочка replay: ${pathText} (прочитано строк: ${rowCount})`,
+    formatForkChildHeading: (seq) => `Новый base в дочернем conv 11 после fork (fork @ seq ${seq})`,
+    forkInitialDocId: 'Нет документа (не копируется)',
+    forkNoRowsCopied: 'Строки ревизий не копируются',
+    forkInitialValueText:
+      'Дочерний разговор conv 11 выполняет initial() только при первом вызове tx.doc(), создавая совершенно новое поколение экземпляра документа.',
+    forkInitialRuleNote:
+      'Подходит для счётчиков на уровне ветки или состояния sandbox (например, pi.live / pi.inbox / pi.usage / pi.provider).',
+    forkCurrentDocId: 'id 13 · один новый base @ seq 7',
+    formatKeepStoredVersion: (version) => `Сохраняет сохранённую версию ${version}`,
+    forkCurrentRuleNote:
+      'Копирует последнее значение родительского разговора (seq 6); commit, выполняющий fork, не должен в том же commit изменять документ родителя с политикой current.',
+    forkAsOfMissingDocId: 'Нет документа (у родителя его не было на seq 1)',
+    forkAsOfMissingValueText:
+      'У родительского разговора не было этого документа на seq 1, поэтому дочерний выполняет initial() при первом вызове tx.doc().',
+    forkAsOfMissingRuleNote: 'asOf копирует историческое состояние ровно на той entry, от которой сделан fork.',
+    forkAsOfDocId: 'id 12 · один новый base @ seq 7',
+    forkAsOfVersionNote:
+      'Сохраняет сохранённую версию 1 из точки fork (лениво мигрируется при первом чтении в дочернем разговоре токеном v2)',
+    formatForkAsOfRuleNote: (entryLabel, seq) =>
+      `Копирует историческое значение родительского разговора на ${entryLabel} (seq ${seq}) — идеально для документов плана и встроенного pi.agent.`,
+    invariant: {
+      title: 'Инвариант семантической неизменяемости и ленивой миграции: ',
+      sep: ', ',
+      sepLast: ' и ',
+      part1: ' неизменяемы после сохранения (их изменение выбрасывает ',
+      part2: '); эволюционировать может только схема значения — через повышение ',
+      part3: ' вместе с ',
+      part4: ' — ',
+      part5: ' мигрирует при чтении без записи в хранилище, а как только первая запись сохранит ',
+      part6: ' новой версии, старые токены отклоняются с ',
+      part7: '.',
     },
   },
 }

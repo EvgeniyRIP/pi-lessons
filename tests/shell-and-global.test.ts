@@ -59,7 +59,11 @@ describe('Global ui-sdk reading infrastructure & WebMCP compliance', () => {
     unregister()
   })
 
-  it('maps routes cleanly across all 4 locales without 404 targets', () => {
+  it('maps routes cleanly across all 5 locales without 404 targets', () => {
+    expect(mapRouteToLocale('/pi-durable/ch05/tasks-sleeping-signals', 'ru')).toBe('/ru/pi-durable/ch05/tasks-sleeping-signals')
+    expect(mapRouteToLocale('/zh-CN/pi-durable/ch05/section-03', 'ru')).toBe('/ru/pi-durable/ch05/tasks-sleeping-signals')
+    expect(mapRouteToLocale('/ru/pi-roam/ch06/apps-widgets-terminals', 'zh-CN')).toBe('/zh-CN/pi-roam/ch06/page-apps-extensions')
+    expect(mapRouteToLocale('/ru/pi-agent/ch03/agent-loop', 'en')).toBe('/pi-agent/ch03/agent-loop')
     expect(mapRouteToLocale('/pi-durable/ch05/tasks-sleeping-signals', 'ja')).toBe('/ja/pi-durable/ch05/tasks-sleeping-signals')
     expect(mapRouteToLocale('/pi-durable/ch05/tasks-sleeping-signals', 'ko')).toBe('/ko/pi-durable/ch05/tasks-sleeping-signals')
     expect(mapRouteToLocale('/pi-durable/ch05/tasks-sleeping-signals', 'zh-CN')).toBe('/zh-CN/pi-durable/ch05/section-01')
@@ -142,19 +146,20 @@ describe('Global ui-sdk reading infrastructure & WebMCP compliance', () => {
     expect(comps.some((c) => (c.label ?? '').includes('Search all books'))).toBe(true)
   })
 
-  it('GlossaryHoverBar renders localized concept hover links across all 4 locales', async () => {
+  it('GlossaryHoverBar renders localized concept hover links across all 5 locales', async () => {
     for (const [lang, expected] of [
       ['en-US', 'Steering Queue'],
       ['zh-CN', 'Steering 队列'],
       ['ja-JP', 'Steering キュー'],
       ['ko-KR', 'Steering 큐'],
+      ['ru-RU', 'Steering-очередь'],
     ] as const) {
       currentLang.value = lang
       const wrapper = mount(GlossaryHoverBar, { attachTo: document.body })
       wrappers.push(wrapper)
       await nextTick()
       expect(wrapper.text()).toContain(expected)
-      if (lang === 'en-US' || lang === 'ko-KR') {
+      if (lang === 'en-US' || lang === 'ko-KR' || lang === 'ru-RU') {
         expect(HANZI_RE.test(wrapper.text()), `Chinese leaked in GlossaryHoverBar (${lang})`).toBe(false)
       }
       wrapper.unmount()
@@ -186,8 +191,8 @@ describe('Global ui-sdk reading infrastructure & WebMCP compliance', () => {
     expect(wrapper.find('.is-expanded').exists()).toBe(true)
   })
 
-  it('ManualFigure 4.1, 4.3, 4.6, 4.8 and patch-example are agent-operable and localized across 4 locales', async () => {
-    for (const lang of ['en-US', 'zh-CN', 'ja-JP', 'ko-KR'] as const) {
+  it('ManualFigure 4.1, 4.3, 4.6, 4.8 and patch-example are agent-operable and localized across 5 locales', async () => {
+    for (const lang of ['en-US', 'zh-CN', 'ja-JP', 'ko-KR', 'ru-RU'] as const) {
       currentLang.value = lang
       for (const id of ['4.1', '4.3', '4.6', '4.8', 'patch-example']) {
         const wrapper = mount(ManualFigure, {
@@ -200,7 +205,7 @@ describe('Global ui-sdk reading infrastructure & WebMCP compliance', () => {
         for (const c of comps) {
           expect(c.label, `ManualFigure ${id} (${lang}): ${c.component} ${c.ref} has no name`).toBeTruthy()
         }
-        if (lang === 'en-US' || lang === 'ko-KR') {
+        if (lang === 'en-US' || lang === 'ko-KR' || lang === 'ru-RU') {
           expect(HANZI_RE.test(wrapper.text()), `Chinese leaked in ManualFigure ${id} (${lang})`).toBe(false)
         }
         wrapper.unmount()

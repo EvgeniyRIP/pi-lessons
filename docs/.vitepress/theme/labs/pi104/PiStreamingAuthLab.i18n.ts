@@ -540,4 +540,129 @@ assertRequestAuth(options) // 스트림 생성 전에 동기 검증!
       'pj-4': 'JSON.parse 정확히 통과 · 임시 partialJson 필드 제거',
     },
   },
+  ru: {
+    presetsGroupAria: 'Пресеты сценариев протокола streaming',
+    presetsLabel: 'А что если…?',
+    presets: {
+      success: 'Полный поток из 3 блоков + перезапись partial',
+      'missing-key': 'Нет API Key: сравнение двух путей',
+      'abort-mid': 'Abort после первого delta',
+      'partial-json': 'Живая починка частичного JSON аргументов',
+    },
+    scenarioSelectLabel: 'Сценарий протокола streaming',
+    stepToolbarAria: 'Пошаговое управление событиями потока',
+    prevEvent: 'Предыдущее событие',
+    nextEvent: 'Следующее событие',
+    jumpEnd: 'Перейти в конец',
+    resetStream: 'Сбросить лабораторию потока',
+    grammarStripAria: 'Позиция в грамматике событий',
+    grammarErrorNoStart: 'setup упал → error (без start)',
+    resizableAria: 'Панель сравнения таймлайна событий и ссылки на partial',
+    eventStreamHeading: (step, total) => `ПОТОК СОБЫТИЙ (шаг ${step} / ${total})`,
+    pinRefButton: 'Захватить ссылку на этом событии',
+    streamScrollAria: 'Прокручиваемая область списка событий streaming',
+    timelineAria: 'Последовательность AssistantMessageEvent',
+    pinnedBadge: 'Захвачено',
+    resizeHandleAria: 'Перетащите, чтобы изменить размер панелей таймлайна событий и снимка объекта',
+    pathATitle: 'Путь A: Models.stream() (асинхронная auth)',
+    pathABadge: 'Нет синхронного throw · нет start',
+    pathACode: `const stream = models.stream(model, ctx) // Возвращает stream синхронно!
+for await (const ev of stream) {
+  // Первое полученное событие сразу:
+  // { type: "error", reason: "error",
+  //   error: { stopReason: "error",
+  //            errorMessage: "Provider is not configured: nokey" } }
+}`,
+    pathBTitle: 'Путь B: прямой вызов adapter.streamSimple()',
+    pathBBadge: 'Бросает синхронно',
+    pathBCode: `// ai/api/anthropic-messages.ts:933
+assertRequestAuth(options) // Проверяется синхронно до создания stream!
+// → throw Error("Missing API key")
+// Вызывающий код так и не получает экземпляр AssistantMessageEventStream`,
+    parserBoxTitle: 'Живой разбор parseStreamingJson()',
+    accumulatedPartialJsonLabel: 'Накопленный partialJson:',
+    savedRefTitle: (seq) => `savedRef = event.partial (ссылка сохранена на #${seq})`,
+    refMutatedBadge: (seq) => `ref#0x1A изменён на месте событием #${seq}!`,
+    refLiveBadge: 'ref#0x1A указывает на живой output',
+    snapshotTitle: (seq) => `snapshot = structuredClone(event.partial) (глубокая копия на #${seq})`,
+    snapshotFrozenBadge: (seq) => `clone#${seq} заморожен`,
+    scenarios: {
+      success: {
+        label: 'Норма: thinking + text + toolCall',
+        invariant:
+          'Общий живой объект partial (ref#0x1A): адаптеры вроде Anthropic передают в каждом событии одну и ту же ссылку на output. Если на событии #3 сохранить только ссылку вместо глубокой копии, к событию #8 объект уже будет изменён на месте!',
+      },
+      'missing-key': {
+        label: 'Нет API Key: Models.stream() против прямого вызова адаптера',
+        invariant:
+          'Частая ловушка (рис. 2.4): Models.stream() синхронно возвращает stream через lazyStream, и отсутствующий ключ в фоновом applyAuth порождает одно событие error без start; прямой вызов streamSimple() адаптера выполняет assertRequestAuth до создания stream и бросает исключение синхронно!',
+      },
+      'abort-mid': {
+        label: 'Abort после text_delta #1',
+        invariant:
+          'Прерывание потока (захват $abort): после того как потребитель вызывает signal.abort() на событии #3, 3 уже поставленных в очередь delta всё равно доставляются; итоговое сообщение сохраняет весь полученный текст со stopReason "aborted", а не "error".',
+      },
+      'partial-json': {
+        label: 'Неполные streaming-JSON аргументы инструмента',
+        invariant:
+          'Аргументы инструмента всегда являются валидным объектом (ai/utils/json-parse.ts:104): на каждом toolcall_delta адаптер дописывает во временный буфер partialJson и запускает parseStreamingJson (JSON.parse → починка partial-json → fallback {}), никогда не бросая исключений.',
+      },
+    },
+    stepEventTypes: {
+      'mk-1': 'Models.stream() синхронно возвращает stream',
+      'mk-2': 'error (без start!)',
+      'ab-3': 'text_delta [0] (здесь потребитель делает abort!)',
+      'ab-4': 'text_delta [0] (был в очереди, всё равно доставлен)',
+      'ab-5': 'text_delta [0] ×2 (вычерпывание остатка очереди)',
+    },
+    stepPayloads: {
+      'ok-8': 'reason: "toolUse" · message (без partial)',
+    },
+    stepPreviews: {
+      'mk-1':
+        '// Событий ещё нет; в фоне стартует setup():\n// requireChatProvider → applyAuth → getAuth(model)',
+    },
+    stepNotes: {
+      'ok-1': 'Provider принимает запрос, выделяет пустой объект output (ref#0x1A) и отправляет start.',
+      'ok-2':
+        'Добавляет пустой блок thinking в content[0] (по правилу «пустой на start, растёт только через delta»).',
+      'ok-3':
+        'Изменяет ref#0x1A.content[0].thinking на месте. Идеальный момент сравнить захват ссылки и глубокую копию!',
+      'ok-4': 'thinking_end передаёт авторитетный текст блока; ref#0x1A уже заполнен на месте.',
+      'ok-5':
+        'Тот же ref#0x1A.content вырастает до 2 блоков; сохранённый ранее savedRef теперь «путешествует во времени» и показывает ещё и блок text!',
+      'ok-6': 'Блок text стабилизируется, и конкатенация ref#0x1A.content[1].text завершается.',
+      'ok-7':
+        'Добавляет блок toolCall и на лету чинит обрезанный JSON через parseStreamingJson, так что arguments всегда остаётся объектом.',
+      'ok-8':
+        'Удаляет временные поля и отправляет терминальное событие done (с итоговым message без partial); все последующие push отбрасываются.',
+      'mk-1':
+        'Ещё до того, как выполнится какой-либо await / applyAuth(), вызывающий код уже держит объект stream, минуя любой внешний try/catch.',
+      'mk-2':
+        'applyAuth бросает ModelsError("auth"); lazyStream перехватывает его и отправляет единственное терминальное событие error (пропуская start).',
+      'ab-1': 'Запрос установлен, пустой объект output инициализирован.',
+      'ab-2': 'Добавляет пустой блок text в content[0].',
+      'ab-3':
+        'Потребитель вызывает controller.abort() сразу после получения первого delta, тогда как следующие чанки уже буферизованы выше по потоку.',
+      'ab-4':
+        'Чанки, уже стоящие в буфере потока, не отбрасываются молча; они продолжают дописываться в общий partial.',
+      'ab-5':
+        'Когда два оставшихся delta из очереди доставлены, адаптер обнаруживает signal.aborted и уходит в ветку очистки catch.',
+      'ab-6':
+        'catch удаляет временные поля, сохраняя весь сгенерированный текст и usage, однако Pass 2 в transformMessages пропустит этот прерванный ход в следующем запросе.',
+      'pj-1': 'Инициализирует блок toolCall с временными partialJson: "" и arguments: {}.',
+      'pj-2':
+        'JSON-строка не закрыта; после неудачи JSON.parse partial-json закрывает кавычку и скобку и в реальном времени выдаёт { path: "hello.t" }.',
+      'pj-3':
+        'Ключи объекта дорастают до path и limit; UI читает partial.content[i].arguments напрямую для живого прогресса, не склеивая delta.',
+      'pj-4':
+        'Когда блок заканчивается, временные поля index / partialJson удаляются, и выдаётся чистый итоговый объект ToolCall.',
+    },
+    parserStages: {
+      'pj-1': 'Fallback для пустой строки → {}',
+      'pj-2': 'partial-json автоматически закрывает незакрытую строку и объект',
+      'pj-3': 'partial-json разбирает частичный числовой ключ → { path, limit: 1 }',
+      'pj-4': 'JSON.parse проходит чисто · временное поле partialJson удалено',
+    },
+  },
 }

@@ -363,6 +363,70 @@ const KO_FAULTS: Record<FaultId, FaultText> = {
   },
 }
 
+const RU_FAULTS: Record<FaultId, FaultText> = {
+  normal: {
+    short: 'Обычный commit',
+    title: 'Обычный commit (шаги 1–8 успешны)',
+    errorText:
+      'ok — Storage.commit(writes) возвращает новый seq, синхронно уведомляет subscribeCommits() и освобождает блокировку очереди.',
+    diskCertainty: 'Известно, что синхронизировано: диск и базовое состояние в памяти продвигаются вместе',
+    explanation:
+      'Commit монопольно владеет единственной очередью мутаций, пока шаг 8 не поставит публикацию в очередь; наблюдатели видят только неизменяемые batch-и, уже лежащие на диске.',
+  },
+  'read-after-write': {
+    short: 'ReadAfterWrite',
+    title: 'Чтение таблицы после записи в таблицу (ReadAfterWrite)',
+    errorText: 'ReadAfterWrite: Tx.conversation() cannot read tables after the first table write',
+    diskCertainty: 'Известно, что без изменений: Storage.commit() не вызывался',
+    explanation:
+      'Чтения таблиц идут напрямую в хранилище и не видят незакоммиченных записей активной транзакции, поэтому чтение после записи запрещено. Обычный rollback сохраняет исходные черновики и оставляет лишь пропуск в mintId().',
+  },
+  'draft-escape': {
+    short: 'Утечка черновика / не-JSON',
+    title: 'Запись не-JSON в черновик / утечка из callback / пропущенный await',
+    errorText:
+      'Error: Session commit callback settled before its pending Tx operations / Transaction has settled',
+    diskCertainty: 'Известно, что без изменений: всё отброшено, черновики отозваны до завершения',
+    explanation:
+      'Черновики принимают только строгий JSON (undefined / Date сразу падают) и отзываются, когда callback возвращает управление; любая утёкшая ссылка или вызов без await безопасно откатываются.',
+  },
+  'prepare-fail': {
+    short: 'Сбой валидации prepare',
+    title: 'Сбой валидации batch в prepare или checkpointWhen',
+    errorText: 'Error: Task owner 12 is completing (или Conversation N does not exist)',
+    diskCertainty: 'Известно, что без изменений: заблокировано до допуска в Storage',
+    explanation:
+      'prepare проверяет, жив ли владелец, источник fork и предикаты checkpoint; сбой происходит до допуска в Storage, поэтому после rollback Session остаётся полностью рабочей.',
+  },
+  'storage-rejected': {
+    short: 'StorageRejected',
+    title: 'Явный отказ хранилища (StorageRejected)',
+    errorText:
+      'StorageRejected: rejected before any durable effect (e.g. Document copy N was rejected)',
+    diskCertainty: 'Известно, что без изменений: backend гарантирует нулевой durable-эффект',
+    explanation:
+      'StorageRejected — единственное безопасное исключение уровня хранилища: backend гарантирует, что на диск ничего не попало, поэтому Session откатывается штатно и продолжает принимать последующие commit-ы.',
+  },
+  'storage-uncertain': {
+    short: 'Неопределённый сбой I/O',
+    title: 'Неопределённый сбой I/O хранилища (disk vanished)',
+    errorText:
+      'Error: disk vanished → Session is poisoned by a failed commit after storage admission; reopen it',
+    diskCertainty: 'Неизвестно / возможно расхождение: нельзя понять, сохранил ли диск запись',
+    explanation:
+      'Любая ошибка, кроме StorageRejected, означает, что запись могла как попасть на диск, так и нет. Session не повторяет попытку и ничего не публикует — она сразу переходит в состояние Poisoned, и её нужно закрыть через close() и открыть заново!',
+  },
+  'adopt-fail': {
+    short: 'Сбой adopt после commit',
+    title: 'Сбой принятия состояния в память после commit в Storage',
+    errorText:
+      'Error: adopt failed → Session is poisoned by a failed commit after storage admission; reopen it',
+    diskCertainty: 'Расхождение: на диске закоммичено, а память осталась на прежнем базовом состоянии',
+    explanation:
+      'Storage уже вернул новый seq, но подмена новой ревизии документа в памяти не удалась, и память отстала от диска. Это тоже переводит в фатальное состояние Poisoned — закройте и заново откройте хранилище.',
+  },
+}
+
 export const DURABLE_MUTATION_QUEUE_COPY: Record<SiteLocale, DurableMutationQueueLabCopy> = {
   en: {
     stepperAria: '7 mutation queue fault injection points',
@@ -727,6 +791,98 @@ export const DURABLE_MUTATION_QUEUE_COPY: Record<SiteLocale, DurableMutationQueu
           return 'close()가 순서대로 완료되고(접수 차단 → 통지 → 합류 대기 → 정산) Harness.open()으로 다시 열었습니다: 새 Session이 디스크 진실을 정확히 읽어와 정상 상태로 복구되었습니다!'
         case 'reset':
           return 'Session을 초기화했습니다 (seq=2, 다음 mintId=3, 상태 정상)'
+      }
+    },
+  },
+  ru: {
+    stepperAria: '7 точек инъекции сбоев в очередь мутаций',
+    prevScenario: 'Предыдущий сценарий',
+    nextScenario: 'Следующий сценарий',
+    reinjectScenario: 'Повторно внедрить текущий сценарий',
+    pipelineHeading: 'Pipeline последовательной очереди мутаций (одна блокировка удерживается до постановки публикации в очередь)',
+    pipelineListAria: '8 шагов pipeline commit',
+    outcomes: {
+      committed: 'Закоммичено',
+      rolled_back: 'Безопасный rollback',
+      poisoned: 'Session отравлена',
+    },
+    pipelineSteps: [
+      { id: 'admit-lock', label: '1 Допуск и блокировка' },
+      { id: 'table-read', label: '2 Чтения таблиц' },
+      { id: 'table-write', label: '3 Записи в таблицы' },
+      { id: 'doc-draft', label: '4 Черновики документов' },
+      { id: 'callback-settle', label: '5 Завершение callback' },
+      { id: 'prepare-check', label: 'Валидация prepare' },
+      { id: 'storage-commit', label: '6 Storage.commit' },
+      { id: 'adopt-baseline', label: '7 Принятие базового состояния' },
+      { id: 'publish-unlock', label: '8 Публикация и разблокировка' },
+    ],
+    queueLockHeading: 'Блокировка очереди мутаций',
+    queueLockStates: {
+      idle: 'Свободна (готова к следующему commit)',
+      'released-rollback': 'Освобождена (rollback, публикаций ноль)',
+      'halted-poisoned': 'Остановлена (poisoned, допуск отклоняется)',
+    },
+    queueLockDesc:
+      'Commit захватывает блокировку, когда стартует его callback, и освобождает её только после того, как Storage завершит работу и наблюдатели commit будут синхронно уведомлены.',
+    mintIdHeading: (nextId) => `Монотонный счётчик mintId() (следующий ID = #${nextId})`,
+    idSlotStates: {
+      committed: 'закоммичен',
+      gap: 'пропуск',
+      uncertain: 'неизвестно',
+    },
+    mintIdDesc:
+      'Rollback никогда не возвращает выданные ID; пропуски в последовательности ID — единственный след того, что была попытка записи.',
+    diskCertaintyHeading: 'Определённость: диск vs. память',
+    diskCertaintySynced: (seq) => `Известно, что синхронизировано (seq ${seq})`,
+    diskCertaintyStates: {
+      unchanged: 'Известно, что без изменений (гарантированно ноль записей на диск)',
+      unknown: 'Неизвестно / возможно расхождение',
+      diverged: 'Расхождение: диск опережает память',
+    },
+    sessionStatusHeading: 'Статус Session',
+    sessionPoisonedChip: 'Poisoned (нужно закрыть и открыть заново)',
+    sessionUsableChip: 'Исправна (можно использовать)',
+    sessionPoisonedDesc:
+      'Все зависящие от состояния вызовы commit() / snapshot() / watch сразу бросают ошибку poisoned; работает только close().',
+    sessionUsableDesc:
+      'Последующие вызовы commit() и чтения snapshot() без блокировки продолжают работать как обычно.',
+    toolbarAria: 'Проверки живости и восстановления Session',
+    tryNextCommit: 'Попробовать следующий commit()',
+    trySnapshot: 'Прочитать snapshot()',
+    reopenSession: 'close() и открыть заново',
+    resetLab: 'Сбросить состояние очереди',
+    probeLogHeading: 'Живой лог выполнения проверок',
+    invariantLabel: (title) => `Инвариант 8 (${title}): `,
+    faults: buildFaults(RU_FAULTS),
+    formatLog: (p) => {
+      switch (p.kind) {
+        case 'opened':
+          return 'Session открыта (seq=2, следующий mintId=3, очередь свободна)'
+        case 'commit-rejected-poisoned':
+          return `commit() отклонён → Error: Session is poisoned by a failed commit after storage admission; reopen it (cause: ${p.cause})`
+        case 'commit-ok':
+          return `ok — commit seq=${p.seq} сохранён и опубликован, использован id=${p.minted}`
+        case 'rolled-back': {
+          const f = RU_FAULTS[p.faultId]
+          return `Rollback (${f.short}) → ${f.errorText}; ID #${p.minted} израсходован и больше никогда не используется`
+        }
+        case 'poisoned': {
+          const f = RU_FAULTS[p.faultId]
+          return `Фатальное отравление (${f.short}) → ${f.errorText} (публикаций ноль)`
+        }
+        case 'next-commit-poisoned':
+          return `следующий commit() не удался → Error: Session is poisoned by a failed commit after storage admission; reopen it (cause: ${p.cause})`
+        case 'next-commit-ok':
+          return `следующий commit() успешен → ok { kind: "app.note", id: ${p.minted}, seq: ${p.seq} } (пропуски ID от прошлых rollback остаются навсегда)`
+        case 'snapshot-poisoned':
+          return `snapshot() не удался → Error: Session is poisoned by a failed commit after storage admission; reopen it (cause: ${p.cause})`
+        case 'snapshot-ok':
+          return `snapshot() успешен (чтение закэшированного базового состояния без блокировки) → seq=${p.seq}, закоммиченных записей: ${p.committedCount}`
+        case 'reopened':
+          return 'close() завершился по порядку (закрыть допуск → уведомить → дождаться завершения → завершить) и сессия заново открыта через Harness.open(): новая Session точно перечитала истину с диска и снова исправна!'
+        case 'reset':
+          return 'Session сброшена (seq=2, следующий mintId=3, статус исправна)'
       }
     },
   },

@@ -577,4 +577,126 @@ export const PI_OVERFLOW_COST_LAB_COPY: Record<SiteLocale, PiOverflowCostLabCopy
     costInvariantOpus:
       'claude-opus-5-5에는 272k 계단 임계값이 없지만, 1시간 캐시 쓰기(cacheWrite1h)는 기본 캐시 쓰기 요율($5/M)이 아닌 기본 input 요율의 2배($4 × 2 = $8/M)로 과금됩니다. 20,000 토큰의 쓰기 비용이 $0.100000에서 $0.160000으로 올라갑니다.',
   },
+  ru: {
+    eyebrow: 'ДОПОЛНЕНИЕ К ГЛ. 2.4',
+    title: 'Интерактивная лаборатория · триаж отказов и обрыв ступенчатой тарификации',
+    tabsAria: 'Представления триажа отказов и ступенчатой тарификации',
+    tabTriage: 'Порядок триажа отказов',
+    tabCost: 'Обрыв ступенчатой тарификации',
+    presetsLabel: 'Пресеты ошибок и граничных случаев',
+    presetsToolbarAria: 'Пресеты сценариев ответов с ошибкой',
+    presets: {
+      'anthropic-overflow': {
+        label: 'Ошибка переполнения Anthropic',
+        note: 'Совпадает с /prompt is too long/i среди 25 regex переполнения от provider-ов, без префикса throttling.',
+      },
+      'bedrock-formatted': {
+        label: 'Отформатированный throttle Bedrock',
+        note: 'Адаптер Bedrock форматирует это как "Throttling error: …" (bedrock-converse-stream.ts:375): детекция переполнения исключает этот префикс, но в списке retryable нет "throttling" — поэтому нет ни compaction, ни retry!',
+      },
+      'bedrock-raw': {
+        label: 'Сырой ThrottlingException Bedrock',
+        note: 'Если детекция переполнения видит сырой текст SDK "ThrottlingException:", префикс-исключение не совпадает, и /too many tokens/i ошибочно классифицирует его как переполнение контекста и запускает compaction!',
+      },
+      'overloaded-529': {
+        label: '529 Overloaded',
+        note: 'Не переполнение; проходит мимо исключений quota/billing и совпадает с retryable-шаблоном перегрузки → запускает retry с экспоненциальным backoff 2s / 4s / 8s.',
+      },
+      quota: {
+        label: 'Квота исчерпана',
+        note: 'isRetryableAssistantError сначала проверяет список non-retryable (insufficient_quota / quota exceeded / billing) и сразу завершается ошибкой, не тратя попытки retry.',
+      },
+      'silent-stop': {
+        label: 'Тихое переполнение со stop',
+        note: 'Даже при stopReason === "stop" (например, z.ai) isContextOverflow всё равно возвращает true, когда input + cacheRead строго превышает окно 200 000. Перетащите слайдер ниже 200 000, чтобы увидеть переключение.',
+      },
+      'length-99': {
+        label: 'length при 99% окна и нулевом выводе',
+        note: 'Условие 3 (например, Xiaomi MiMo): stopReason === "length", output === 0, а input + cacheRead ≥ 99% окна (198 000). Опустите слайдер до 197 000 — и это уже не классифицируется как переполнение.',
+      },
+    },
+    triageSliderLabel: 'input + cacheRead (против контекстного окна 200 000)',
+    triageSliderThumbAria: 'Сумма токенов input плюс cacheRead для триажа',
+    triageMeterLabel: 'Заполнение контекстного окна при триаже',
+    payloadCardTitle: 'Смоделированный payload ответа',
+    noErrorMessage: '(нет сообщения об ошибке)',
+    cardOverflowTitle: '① isContextOverflow (выполняется первым)',
+    cardRetryTitle: '② isRetryableAssistantError (выполняется вторым)',
+    retryShortCircuited: 'Прервано триажем переполнения',
+    cardActionTitle: '③ Итоговое действие Pi',
+    overflowReasonNone: 'Не совпало ни одно из 3 условий переполнения контекста',
+    overflowReasonRawThrottleMisclassified:
+      'Не совпал префикс-исключение "Throttling error:", и /too many tokens/i ошибочно классифицировал это как переполнение',
+    overflowReasonProviderPattern: 'Совпал шаблон переполнения provider-а (prompt is too long)',
+    overflowReasonFormattedThrottleExcluded: 'Совпало правило исключения throttle "Throttling error:" → false',
+    overflowReasonSilentStopOverflow: (tokens, windowSize) =>
+      `Тихое переполнение: stopReason="stop" и ${tokens} > ${windowSize}`,
+    overflowReasonWithinWindow: (tokens, windowSize) => `В пределах окна: ${tokens} ≤ ${windowSize}`,
+    overflowReasonLengthOverflow: (pct) => `Переполнение по length: output=0 и заполнение ${pct}% ≥ 99.0%`,
+    overflowReasonLengthNormal: (pct) =>
+      `Заполнение ${pct}% < 99.0%; считается обычной обрезкой по maxTokens`,
+    retryReasonOnlyError: 'isRetryableAssistantError проверяет только stopReason === "error"',
+    retryReasonNonRetryable: 'Первым совпало правило non-retryable (insufficient_quota / billing) → false',
+    retryReasonOverloaded:
+      'Прошёл фильтр non-retryable и совпал с retryable-шаблоном (529 Overloaded) → true',
+    retryReasonThrottlingMissing:
+      'В списке retryable regex нет ключевого слова "throttling" → false',
+    retryReasonNoMatch: 'Не совпал ни один retryable-шаблон provider-а → false',
+    actions: {
+      'compact-retry': {
+        label: 'Compaction и retry',
+        desc: 'Сначала выполняет compaction контекста, скрывает неудачный ответ, затем вызывает agent.continue().',
+      },
+      'backoff-retry': {
+        label: 'Retry с backoff',
+        desc: 'Ждёт baseDelayMs × 2^(attempt-1) (2s / 4s / 8s) перед повтором.',
+      },
+      'fail-fast': {
+        label: 'Немедленный отказ',
+        desc: 'Прерывает этот run и передаёт ошибку наверх без retry и compaction.',
+      },
+      'normal-end': {
+        label: 'Нормальное завершение / обычная обрезка',
+        desc: 'Не сработало ни восстановление после переполнения, ни после ошибки; ход завершается нормально.',
+      },
+    },
+    modelLabel: 'Модель',
+    modelControlAria: 'Выбор модели для тарификации',
+    cliffToolbarAria: 'Быстрые пресеты обрыва тарификации',
+    cliffBtn272000: 'Остановиться на пороге 272 000',
+    cliffBtn272001: '+1 токен, чтобы перейти на 272 001',
+    cliffBtnOpus5m: 'Opus: кеш 5m по умолчанию',
+    cliffBtnOpus1h: 'Opus: кеш 1h (2× input)',
+    newInputSliderLabel: (cacheRead) => `Новый input (фиксированно cacheRead = ${cacheRead}, output = 1,000)`,
+    newInputThumbAria: 'Число новых input-токенов для расчёта стоимости',
+    cache1hSliderLabel: 'Запись в часовой кеш cacheWrite1h (тарифицируется по базовой ставке input × 2)',
+    cache1hThumbAria: 'Число токенов записи в часовой кеш Anthropic',
+    cliffMeterLabel: 'Суммарный тарифицируемый input против порога обрыва 272 000',
+    cliffCrossedSuffix: ' (Обрыв ступени пройден!)',
+    cliffAxisMark: '▲ Порог ступени 272 000 (inputTokens > 272 000)',
+    breakdownTitle: 'Постатейная разбивка стоимости одного запроса',
+    colItem: 'Статья',
+    colTokens: 'Токены',
+    colRate: 'Ставка ($/1M)',
+    colAmount: 'Стоимость',
+    cacheWrite1hNote: (tokens) => `(вкл. 1h ${tokens})`,
+    totalCardTitle: 'ИТОГОВАЯ СТОИМОСТЬ · шок ступенчатой переоценки',
+    tierGptHigh: 'Активна верхняя ступень (переоценён весь запрос, включая output)',
+    tierGptBase: 'Активна базовая ступень (≤ 272 000)',
+    tierOpusFlat: 'Нет порога ступени (следите за кешем 1h по ставке 2× input)',
+    ratioVsBaseChip: (ratio) => `против $0.490000 ≈ ${ratio}×`,
+    referenceBenchmarks: [
+      'Эталонные значения из исходников (ai/models.ts:1198):',
+      'gpt-5.5 @ 272,000 → $0.490000',
+      'gpt-5.5 @ 272,001 → $0.965010 (+1 токен ≈ 2×)',
+      'opus-5-5 кеш 5m → $0.148000',
+      'opus-5-5 кеш 1h → $0.208000 (cacheWrite $0.10→$0.16)',
+    ].join('\n'),
+    costInvariantGptCliff:
+      'Порог 272 000 пройден! calculateCost() определяет ступень по input + cacheRead + cacheWrite. Как только сумма строго превышает 272 000, верхняя ступень переоценивает каждую составляющую всего запроса — удваиваются не только input ($5→$10) и cacheRead ($0.5→$1), но даже 1 000 токенов output дорожают с $30/M до $45/M.',
+    costInvariantGptBase: (totalInput) =>
+      `Текущий суммарный input ${totalInput} ≤ 272 000 — действуют базовые ставки. Нажмите «+1 токен, чтобы перейти на 272 001» и посмотрите, как один новый input-токен поднимает общий счёт с $0.490000 до $0.965010.`,
+    costInvariantOpus:
+      'У claude-opus-5-5 нет обрыва ступени на 272k, но записи в часовой кеш (cacheWrite1h) тарифицируются по 2× базовой ставки input ($4 × 2 = $8/M) вместо стандартной ставки записи в кеш ($5/M): запись 20 000 токенов дорожает с $0.100000 до $0.160000.',
+  },
 }

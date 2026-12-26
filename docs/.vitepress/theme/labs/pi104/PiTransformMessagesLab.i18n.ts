@@ -432,4 +432,95 @@ export const TRANSFORM_MESSAGES_LAB_COPY: Record<SiteLocale, TransformMessagesLa
         `Pass 2 완료 (${label}): Pass 1 변환에 이어 aborted 턴을 제거하고 새 ID로 고아 toolResult를 합성하며 system 패치를 뒤로 이동했습니다. 디스크 JSONL은 5건 그대로 변경되지 않습니다.`,
     },
   },
+  ru: {
+    presetsAria: 'Пресеты экспериментов с кросс-модельной перезаписью',
+    whatIfLabel: 'А что если…?',
+    presets: {
+      anthropicText: 'Переключиться на Anthropic (только текст)',
+      sameModelPass2: 'Та же модель всё равно проходит Pass 2',
+      mistral9: 'Переключиться на Mistral с 9-символьными ID',
+      sameProviderNewApi: 'Тот же provider, другой API',
+      resetInput: 'Сбросить к сырому входу',
+    },
+    targetModelLabel: 'Целевая модель',
+    targetModels: {
+      'same-gpt5': {
+        label: 'Та же модель openai/gpt-5',
+        idRule: 'Сохранить исходный call_id|item_id',
+      },
+      'anthropic-text': {
+        label: 'anthropic/claude (только текст)',
+        idRule: '[a-zA-Z0-9_-] ≤64 символов (| → _)',
+      },
+      'mistral-9': {
+        label: 'mistral (9-символьный ID)',
+        idRule: 'Строго 9 буквенно-цифровых символов [a-zA-Z0-9]{9}',
+      },
+      'openai-completions': {
+        label: 'openai-completions (другая модель)',
+        idRule: 'Обрезка/нормализация ≤40 символов (| → _)',
+      },
+    },
+    stepperAria: 'Пошаговый просмотр двух проходов transformMessages',
+    steps: {
+      input: {
+        title: 'Сырой вход (5 сообщений)',
+        summary:
+          '5 сырых записей от openai/gpt-5 (openai-responses): изображение, видимый thinking + signature, зашифрованный redacted thinking, 2 tool call (на 1 есть ответ, 1 — сирота), вставленный посреди system-патч и 1 прерванный ход assistant.',
+      },
+      pass1: {
+        title: 'Pass 1 · шаги 0–3',
+        summary:
+          'Каждое сообщение переписывается под целевую модель: шаг 0 понижает неподдерживаемые изображения; шаг 1 превращает кросс-модельный видимый thinking в обычный текст (никогда не оборачивая в теги <thinking>!) и отбрасывает redacted-блоки; шаг 2 удаляет signatures; шаг 3 нормализует ID инструментов и перепривязывает существующие записи toolResult.',
+      },
+      pass2: {
+        title: 'Pass 2 · шаги 4–5',
+        summary:
+          'Выполняется безусловно для всех целевых моделей (даже для той же самой!): шаг 4 пропускает ходы assistant со stopReason error/aborted; шаг 5 синтезирует записи toolResult с isError:true для вызовов-сирот и придерживает вставленные посреди system-патчи до тех пор, пока не будут выданы все toolResult.',
+      },
+    },
+    prevPass: 'Предыдущий проход',
+    nextPass: 'Следующий проход',
+    sourceModelChip: 'Источник: openai / openai-responses / gpt-5',
+    docVsCodeChip: 'Docs ≠ Code: обычный текст без тегов <thinking>',
+    splitCompareAria: 'Сравнение бок о бок JSONL на диске и преобразованного вывода',
+    diskPaneTitle: 'JSONL на диске (всегда 5 сообщений · только чтение)',
+    neverOverwrittenChip: 'Никогда не перезаписывается',
+    skippedOnSendChip: 'Пропущено при отправке, сохранено на диске',
+    resizeHandleAria: 'Перетащите, чтобы изменить размер панелей диска и преобразованного вывода',
+    targetPaneTitle: (api, count) => `Отправлено в ${api} (сообщений: ${count})`,
+    sameModelChip: 'Та же модель',
+    crossModelChip: 'Кросс-модельная перезапись',
+    messages: {
+      noResultToolCall: 'toolCall: call_def|fc_9876543210 (нет результата)',
+      systemMidPatchRole: 'system (патч посреди пакета)',
+      systemMidPatchBlock: 'toolsAdded: ["grep"] (между вызовом и результатом)',
+      diffImageDowngraded: 'Шаг 0: изображение понижено до текстовой заглушки',
+      diffImageKept: 'Изображение сохранено как есть',
+      thinkingPlainText: 'text: "Need to read two files." (обычный текст, без тегов <thinking>)',
+      redactedDropped: 'redacted thinking отброшен',
+      textSigStripped: 'text: "Reading." · sig:false (signature удалена)',
+      diffSameModelKept: 'Тройка совпадает с той же моделью: thinking и signatures сохранены',
+      diffCrossModelRewritten: 'Шаги 1–3: thinking → text · отбросить redacted · удалить sigs · перепривязать ID',
+      orderHeldDeferred: '#5 (придержан и отложен)',
+      diffPass2Held: 'Придержан в Pass 2: выдаётся после всех результатов инструментов',
+      diffPass1NotReordered: 'В Pass 1 не переупорядочивается',
+      diffToolCallIdRemapped: (id) => `Шаг 3: toolCallId перепривязан к ${id}`,
+      orderSynthetic: '#4 (синтетический)',
+      orphanRole: 'toolResult (починка сироты)',
+      diffOrphanSynthesized: 'Шаг 5: синтетический результат-ошибка для вызова без ответа',
+    },
+    invariants: {
+      input:
+        'Все 5 исходных сообщений остаются нетронутыми в JSONL на диске; transformMessages() перед каждым вызовом адаптера переписывает копию в памяти под целевую модель и никогда не изменяет диск.',
+      pass1SameModel:
+        'Pass 1: provider, api и model совпадают — блоки thinking, redacted-блоки, signatures и исходные ID сохраняются; однако Pass 2 всё равно выполняется безусловно!',
+      pass1CrossModel: (label, idRule) =>
+        `Кросс-модельная перезапись в Pass 1 (${label}): видимый thinking становится обычным текстом (код никогда не добавляет теги <thinking>!), redacted-блоки отбрасываются, signatures удаляются, а ID перепривязываются по правилу ${idRule}.`,
+      pass2SameModel:
+        'Pass 2 выполняется безусловно (даже для той же модели!): отбрасывает прерванный ход #5, синтезирует результат с isError:true для call_def и откладывает вставленный посреди system-патч до окончания результатов инструментов; все 5 записей на диске остаются нетронутыми.',
+      pass2CrossModel: (label) =>
+        `Pass 2 завершён (${label}): поверх Pass 1 отбрасывает прерванный ход, синтезирует toolResult для сироты под перепривязанным ID и откладывает system-патч; JSONL на диске остаётся нетронутым — 5 сообщений.`,
+    },
+  },
 }

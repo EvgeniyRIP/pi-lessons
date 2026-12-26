@@ -9,7 +9,7 @@
 [![Interactive Labs](https://img.shields.io/badge/Interactive%20Labs-28%20%40ui--sdk%2Fvue-2b6e6c?style=flat-square)](https://caizongyuan.github.io/pi-lessons/zh-CN/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8c6428?style=flat-square)](LICENSE)
 
-[English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
 [**在线阅读（简体中文完整版）↗**](https://caizongyuan.github.io/pi-lessons/zh-CN/) · [**更新日志**](CHANGELOG.md) · [**参与翻译与共建**](CONTRIBUTING.md)
 

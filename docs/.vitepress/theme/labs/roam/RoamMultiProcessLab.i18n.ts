@@ -743,4 +743,159 @@ Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' ...`,
       }
     },
   },
+  ru: {
+    topologyAria: 'Четырёхуровневая межпроцессная топология внутри одной вкладки браузера',
+    topologyHeading: 'Топология четырёх уровней межпроцессных границ внутри одной вкладки браузера',
+    channelChip: {
+      chord: 'Канал 1 · /chord Wire v5',
+      widget: 'Канал 2 · iframe postMessage',
+      terminal: 'Канал 3 · /x/pi.terminals/attach',
+    },
+    tabsAria: 'Выбрать эксперимент с межпроцессной границей и управлением потоком',
+    tabChord: 'Управление потоком Chord K=2 и bypass',
+    tabWidget: 'Непрозрачный sandbox для HTML Widget',
+    tabTerminal: 'Выделенный Terminal WS и переживание сбоев',
+    chordToolbarAria: 'Управление потоком и bypass в Chord',
+    btnEmitDelta: 'Отправить обновление состояния (Delta)',
+    btnInvokeRpc: 'Выполнить RPC-вызов (call)',
+    btnAckOldest: 'Имитировать ACK вкладки',
+    btnResetChord: 'Сбросить окно потока',
+    chordWindowHeading: (kWindow) => `ОКНО СОСТОЯНИЙ В ПОЛЁТЕ (K = ${kWindow}) И PENDINGOPS`,
+    chordInFlightChip: (count, kWindow) => `В полёте ${count} / ${kWindow}`,
+    chordSlotLabel: (idx) => `Слот #${idx}`,
+    chordSlotEmpty: 'Свободен',
+    pendingOpsLabel: 'Слияние на стороне источника PendingOps',
+    pendingOpsEmpty: 'Пусто (в окне есть место или сброшено через ACK / RPC bypass)',
+    chordLogHeading: 'ПОРЯДОК КАДРОВ WIRE v5 И ЖУРНАЛ BYPASS',
+    widgetToolbarAria: 'Управление границей sandbox для HTML Widget',
+    btnMutateWidgetState: 'Изменить pi.state (проверить очередь в полёте)',
+    btnCallPiSend: 'Вызвать pi.send (действовать как пользователь)',
+    btnProbeLocalStorage: 'Попробовать прочитать localStorage родителя',
+    btnResetWidget: 'Сбросить журнал sandbox',
+    widgetCardHeading: 'АТРИБУТЫ SANDBOX У IFRAME И КОНТРОЛИРУЕМЫЙ МОСТ',
+    widgetIframeSnippet: `<iframe
+  sandbox="allow-scripts allow-modals"
+  referrerpolicy="no-referrer"
+  <!-- allow-same-origin intentionally omitted -->
+/>
+# HTTP Response Header on frame route:
+Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' ...`,
+    widgetStatFlightRev: (rev) => `Seq в полёте pi.state: rev ${rev}`,
+    widgetStatPiSend: (count) => `pi.send → SessionControl, вызовов: ${count}`,
+    widgetStatBlocked: (count) => `Заблокировано попыток: ${count}`,
+    widgetLogHeading: 'ЖУРНАЛ МОСТА POSTMESSAGE И БЛОКИРОВОК CSP',
+    switchKillWorkerAria: 'Переключить сбой «убить Session Worker»',
+    switchKillWorkerLabel: 'Убить Session Worker',
+    switchRestartServerAria: 'Переключить сбой «перезапуск pi-roam Server»',
+    switchRestartServerLabel: 'Перезапустить Server',
+    switchDowngradeAria: 'Понизить доступ к терминалу с Use до Read',
+    switchDowngradeBefore: 'Понизить доступ с ',
+    switchDowngradeMiddle: ' до ',
+    switchDowngradeAfter: '',
+    resizeOwnerLabel: 'Последний печатавший (владелец resize)',
+    resizeOwnerAria: 'Выбрать вкладку терминала, в которой печатали последней',
+    resizeOwnerTabA: 'Вкладка A (120×36)',
+    resizeOwnerTabB: 'Вкладка B (80×24)',
+    tabAName: 'Вкладка A',
+    tabBName: 'Вкладка B',
+    ptyCardHeading: 'СОСТОЯНИЕ PTY В RUST-ДЕМОНЕ PI-ENV',
+    ptyAliveChip: 'PID 41820 · жив',
+    ptyRunningUninterrupted: 'Процесс PTY не прерывался',
+    ptyOwnerReadOnlyFrozen: 'заморожен только для чтения',
+    termNoteBefore:
+      'Упадёт ли Session Worker или перезапустится Server — PTY, размещённый в отдельном демоне ',
+    termNoteAfter: ', остаётся живым и сохраняет буфер терминала.',
+    attachCardHeading: 'КАНАЛ ATTACH И СОСТОЯНИЕ ДОСТУПА',
+    wsRouteLabel: 'Состояние маршрута WebSocket',
+    inputResizeLabel: 'Управление вводом и resize',
+    wsStateRestarting: 'WS переподключается (автоматически выполнит attach после восстановления)',
+    wsStateDowngraded:
+      'Закрыт с CLOSE_ACCESS (4409) и переподключён в режиме watch-only (полный отзыв доступа отправляет CLOSE_FORBIDDEN 4403)',
+    wsStateConnected: 'Подключён напрямую к /x/pi.terminals/attach/:session/:terminal',
+    inputModeWatchOnly: 'watch-only (нажатия клавиш stdin и resize TIOCSWINSZ заблокированы)',
+    inputModeInteractive: (ownerName, geometry) =>
+      `Интерактивный чтение/запись (resize принадлежит последнему печатавшему: ${ownerName} · ${geometry})`,
+    topoBrowserTitle: '① Вкладка браузера',
+    topoBrowserChipChord: (inFlight, kWindow) => `WS /chord · в полёте ${inFlight}/${kWindow}`,
+    topoBrowserChipWidget: 'Хост + непрозрачный iframe',
+    topoBrowserChipTerminalWatch: 'Terminal WS (watch-only)',
+    topoBrowserChipTerminalUse: 'Terminal WS (Use)',
+    topoBrowserDesc: {
+      chord: 'Потребляет бинарные кадры Wire v5 и отправляет обратно ACK.',
+      widget: 'Страница-хост держит авторизацию; Widget ограничен sandbox с непрозрачным origin.',
+      terminal: 'Одна вкладка одновременно держит /chord и выделенный Terminal WS.',
+    },
+    topoServerTitle: '② pi-roam Server',
+    topoServerChipRestarting: 'Перезапускается (переподключение)',
+    topoServerChipChord: 'Relay без разбора (перезапись origin)',
+    topoServerChipTerminal: 'Auth-прокси · CLOSE_ACCESS',
+    topoServerChipWidget: 'Шлюз SessionControl',
+    topoServerDesc: {
+      chord: 'Перезаписывает только внешний конверт origin, не разбирая внутренние Part.',
+      widget: 'Все намерения pi.send проходят через SessionControl с проверкой от имени аутентифицированного пользователя.',
+      terminal: 'При понижении прав сразу отправляет CLOSE_ACCESS, чтобы отрезать запись.',
+    },
+    topoWorkerTitle: '③ Session Worker',
+    topoWorkerChipKilled: 'Упал по SIGKILL',
+    topoWorkerChipChord: (pendingCount) => `PendingOps: ${pendingCount}`,
+    topoWorkerChipRunning: 'Выполняет Agent и плагины',
+    topoWorkerDescChord: 'Выполняет слияние состояний K=2 и предварительный сброс при bypass окна вызовом.',
+    topoWorkerDescKilled: 'Сбой Worker не затрагивает процессы PTY, работающие внутри pi-env!',
+    topoWorkerDescDefault: 'Изолирует выполнение и состояние кода каждой сессии.',
+    topoPiEnvTitle: '④ Rust-демон pi-env',
+    topoPiEnvChip: 'PTY остаётся живым',
+    topoPiEnvDesc:
+      'Отдельный демон владеет реальными PTY и дочерними процессами и переживает сбои Worker и перезапуски Server.',
+    invariantPrefix: 'Инвариант межпроцессных границ: ',
+    invariantChordFolded: (pendingCount) =>
+      `Окно K=2 заполнено, в PendingOps слито обновлений: ${pendingCount}. Если сейчас придёт RPC-вызов, Chord сбросит ожидающее состояние до отправки result, предотвращая и рост очереди, и разрывы UI.`,
+    invariantChordDefault:
+      'Relay Wire v5 без разбора + окно управления потоком ACK K=2: Server перезаписывает только внешний конверт origin, в полёте может быть не более 2 кадров состояния, а лишние обновления автоматически сливаются в PendingOps на стороне источника.',
+    invariantWidgetBlocked:
+      'Инвариант непрозрачного sandbox подтверждён: iframe HTML Widget намеренно не содержит allow-same-origin, что принудительно даёт непредсказуемый null origin; любая попытка прочитать localStorage, Cookie или DOM родителя выбрасывает SecurityError на границе движка браузера.',
+    invariantWidgetDefault:
+      'HTML Widget сохраняет только два контролируемых канала postMessage: упорядоченная Delta pi.state синхронизирует состояние вида, а pi.send идёт через SessionControl хоста от имени реального пользователя, что предотвращает несанкционированное повышение прав.',
+    invariantTerminalDowngraded:
+      'Инвариант понижения прав: когда доступ к терминалу падает с Use до Read, Server не отбрасывает нажатия клавиш молча — он сразу закрывает существующий attach-сокет с CLOSE_ACCESS, вынуждая чистое переподключение в режиме watch-only и забирая владение resize.',
+    invariantTerminalFaultSurvived:
+      'Инвариант живучести PTY при сбоях: терминалы используют выделенный WebSocket напрямую к Rust-демону pi-env, полностью отвязанный от Chord и Session Worker — даже после SIGKILL Worker или перезапуска Server работающие PTY и история терминала остаются целыми.',
+    invariantTerminalDefault:
+      'Инвариант совместной работы нескольких клиентов в терминале: PTY живут в отдельном Rust-демоне pi-env; когда несколько вкладок делают attach одновременно, владение геометрией терминала (cols×rows) автоматически переходит к последнему печатавшему, чтобы не было дрожания разделённого экрана.',
+    formatChordLog: (p) => {
+      switch (p.kind) {
+        case 'init':
+          return 'Relay Server без разбора перезаписывает внешний конверт origin=7; окно состояний в полёте сейчас занято на 1 / 2.'
+        case 'wire':
+          return `Отправлен ${p.label} (окно ${p.inFlightCount}/${p.windowSize}); Server передаёт напрямую, не разбирая payload Part.`
+        case 'fold':
+          return `Окно K=2 заполнено! ${p.label} слит в PendingOps на стороне источника (ожидающих обновлений в очереди: ${p.pendingCount}), устаревшие кадры никогда не накапливаются.`
+        case 'bypass':
+          return `RPC call#${p.callId} пошёл по быстрой полосе bypass: принудительный сброс слитого state(${p.flushed}) прямо перед result(${p.callId}), поэтому клиент никогда не мигает устаревшим UI!`
+        case 'result':
+          return `Result RPC call#${p.callId} обошёл окно состояний K=2 и попал прямо в браузер (в PendingOps не было накопленного для предварительного сброса).`
+        case 'idle':
+          return 'Окно в полёте уже пусто; ACK не нужен.'
+        case 'ack-flush':
+          return `Вкладка подтвердила ACK для ${p.ackedLabel}, освободив слот → сразу отправлено одно объединённое delta-состояние state(${p.merged}).`
+        case 'ack':
+          return `Вкладка подтвердила ACK для ${p.ackedLabel}; окно в полёте уменьшилось до ${p.inFlightCount}/${p.windowSize}.`
+        case 'reset':
+          return 'Сброс окна Chord /chord: origin=7, в полёте 1/2, PendingOps пуст.'
+      }
+    },
+    formatWidgetLog: (p) => {
+      switch (p.kind) {
+        case 'csp':
+          return 'iframe использует sandbox="allow-scripts allow-modals" + referrerpolicy="no-referrer" (явно без allow-same-origin) с HTTP-заголовком Content-Security-Policy, фиксирующим origin как непрозрачный null.'
+        case 'delta':
+          return `postMessage отправил упорядоченную Delta pi.state (rev=${p.rev}, inFlight=${p.inFlight}) → хост дедуплицирует строго по порядку commit, поэтому старые кадры никогда не перезаписывают новые.`
+        case 'pi-send':
+          return `iframe вызвал pi.send("Apply filter preset #${p.count}") → хост пересылает в SessionControl и внедряет в разговор от имени аутентифицированного пользователя, обойти права сессии невозможно.`
+        case 'blocked':
+          return 'SecurityError: Failed to read "localStorage" from "Window" — непрозрачный origin (null) полностью изолирует Cookie, Storage и DOM родителя!'
+        case 'reset':
+          return 'Состояние sandbox сброшено: sandbox="allow-scripts allow-modals" · referrerpolicy="no-referrer" · без allow-same-origin.'
+      }
+    },
+  },
 }

@@ -678,4 +678,92 @@ export const DURABLE_INBOX_LIVE_LAB_COPY: Record<SiteLocale, DurableInboxLiveLab
         `seq ${seq}: 실행이 실패/중단되었습니다! 현재 입력 [${oldInputs.join(', ')}]은(는) unanswered (model_error)로 정산되고 pi.live가 비워졌습니다. final 경계가 실행되지 않았기 때문에 ${hasRemainingFollowUp ? '대기 중인 followUp이 pi.inbox에 고립(stranded)되어 다른 제출이 도착하거나 명시적으로 철회되기 전까지 wait()가 영원히 완료되지 않습니다!' : '인박스는 그대로 유지됩니다.'}`,
     }),
   },
+  ru: {
+    enqueueRowLabel: 'Поставить submission в очередь',
+    enqueueToolbarAria: 'Элементы управления постановкой submission в inbox',
+    enqueueSteer: 'В очередь: steer',
+    enqueueFollowUp: 'В очередь: followUp',
+    enqueueWrite: 'В очередь: write',
+    enqueueReset: 'В очередь: reset',
+    enqueueStaleWrite: 'В очередь: write с устаревшим head',
+    queueModeLabel: 'Режим очереди',
+    queueModeAria: 'Режим выборки steer и follow-up',
+    queueModeOneAtATime: 'По одному (one-at-a-time)',
+    queueModeAll: 'Выбрать все (all)',
+    boundaryRowLabel: 'Продвинуть границу',
+    boundaryToolbarAria: 'Управление границами run и сбоями',
+    advancePostTools: 'Перейти к границе postTools',
+    advanceFinal: 'Перейти к границе final',
+    failCurrentRun: 'Имитировать сбой / abort run',
+    resetLab: 'Сбросить лабораторию inbox',
+    inboxHeading: (count) => `ДОЛГОВЕЧНАЯ ОЧЕРЕДЬ PI.INBOX (элементов: ${count})`,
+    inboxStrandedBadge: 'stranded · wait() завис',
+    inboxOrderedBadge: 'В очереди в порядке поступления',
+    itemStrandedTag: 'stranded',
+    inboxEmptyHint: 'pi.inbox.items = [] (нет submission в очереди)',
+    ruleWriteChip: 'write: на обеих границах выбирается первым и целиком',
+    ruleSteerChip: 'steer: забирается на postTools и final',
+    ruleFollowUpChip: 'followUp: забирается только на final',
+    liveHeading: 'LIVE DOC PI.LIVE (ИСТОЧНИК ИСТИНЫ ДЛЯ BUSY LOCK)',
+    handoffTrailLabel: 'След передачи lock (никогда не освобождается)',
+    transcriptHeading: (head) => `ХВОСТ TRANSCRIPT (текущий head = #${head})`,
+    submissionsHeading: 'ТАБЛИЦА РАСЧЁТА SUBMISSION',
+    ...buildFormatters({
+      staleWriteLabel: (subId) => `устаревший write #${subId}`,
+      initialWriteNoHead: 'app.note (без head)',
+      enqueuedSteer: (subId) => `"Корректировка steer #${subId}"`,
+      enqueuedFollowUp: (subId) => `"Follow-up на следующий ход #${subId}"`,
+      enqueuedStaleWrite: (targetHead, currentHead) => `head: ${targetHead} (< текущего head #${currentHead})`,
+      toolResultCommitted: 'результат count закоммичен (раунд tool завершён)',
+      finalAnswer: (answerId, inputs) => `Финальный ответ #${answerId} (рассчитанные inputs [${inputs.join(', ')}])`,
+      handoffNewRun: (genId, inputs) => `новый run gen #${genId} (inputs [${inputs.join(', ')}])`,
+      handoffResetFinalNewRun: (genId, inputs) => `reset→final, новый run gen #${genId} (inputs [${inputs.join(', ')}])`,
+      handoffResetFinalIdle: 'reset→final, lock освобождён (idle)',
+      handoffTransfer: (fromTaskId, toGenId, inputs) =>
+        `передача gen #${fromTaskId} → #${toGenId} (inputs [${inputs.join(', ')}])`,
+      handoffFinalNewRun: (answerId, genId, inputs) =>
+        `ответ #${answerId} → новый run gen #${genId} (inputs [${inputs.join(', ')}])`,
+      handoffFinalIdle: (answerId) => `ответ #${answerId} → очистка pi.live (idle)`,
+      handoffRunFailed: (taskId) => `run #${taskId} упал/прерван → lock освобождён (без final)`,
+      noteInitial:
+        'Сейчас идёт tool call (pi.live.run удерживает lock с taskId 9), предзагружены три элемента очереди из D.6.2: followUp #13, steer #14 и write #15. Нажмите «Перейти к границе postTools», чтобы увидеть порядок выборки и передачу lock без освобождения.',
+      noteIdleFinalNewRun: (seq, triggerLabel, placedIds, newGenId) =>
+        `seq ${seq}: «${triggerLabel}» отправлен в простаивающий разговор со stranded-элементами; новый элемент встал в очередь за существующими и сразу запустил границу final, поэтому более ранние элементы [${placedIds.join(', ')}] первыми запустили новый run gen #${newGenId}.`,
+      noteIdleFinalWritesOnly: (seq, staleIds) =>
+        `seq ${seq}: простаивающий разговор сразу выполнил границу final для обработки write${staleIds.length ? ` (устаревший head #${staleIds.join(', #')} рассчитан как unanswered: stale)` : ''}; разговор остаётся в простое.`,
+      noteIdleStaleWrite: (subId, targetHead, currentHead) =>
+        `В простое отправлен write #${subId} с устаревшим head (head ${targetHead} < текущего head #${currentHead}); сразу рассчитан как unanswered (stale) без добавления в transcript.`,
+      noteIdleDirectWrite: (label, entryId) =>
+        `Разговор в простое, inbox пуст: ${label} напрямую добавил entry #${entryId} и рассчитан как done без запуска run.`,
+      noteIdleDirectInput: (subId, entryId, genId) =>
+        `Разговор в простое, inbox пуст: input #${subId} сразу размещён (#${entryId}), захватив lock и запустив новый run gen #${genId}.`,
+      noteBusyQueued: (taskId, label) =>
+        `Разговор занят (pi.live.run.taskId = ${taskId}): ${label} атомарно записан и поставлен в очередь pi.inbox (queued).`,
+      noteNoActiveRunPostTools:
+        'Нет активного run (pi.live пуст); перейти к границе postTools нельзя. Сначала поставьте input в очередь, чтобы запустить новый run.',
+      notePostToolsResetNewRun: (seq, oldInputs, nextGenId, placedIds) =>
+        `seq ${seq}: на границе postTools встречен reset из очереди — граница автоматически повышена до final! Предыдущие inputs [${oldInputs.join(', ')}] рассчитаны как unanswered (reset), а в свежем контексте для [${placedIds.join(', ')}] запущен gen #${nextGenId}.`,
+      notePostToolsResetIdle: (seq, oldInputs) =>
+        `seq ${seq}: на границе postTools встречен reset из очереди — граница автоматически повышена до final! Предыдущие inputs [${oldInputs.join(', ')}] рассчитаны как unanswered (reset); ожидающих inputs нет, поэтому pi.live.run освобождён.`,
+      notePostToolsHandoff: (spec) => {
+        const parts: string[] = []
+        if (spec.appendedWrites.length) parts.push(`сначала выбраны write: ${spec.appendedWrites.join(', ')}`)
+        if (spec.staleIds.length) parts.push(`устаревший write #${spec.staleIds.join(', #')} рассчитан как stale`)
+        if (spec.appendedSteers.length) parts.push(`затем забран steer: ${spec.appendedSteers.join(', ')}`)
+        if (!parts.length) parts.push('в inbox нет элементов write/steer для выборки')
+        const keptNote = spec.keptFollows
+          ? ` В inbox ждут final элементы followUp: ${spec.keptFollows}.`
+          : ''
+        return `seq ${spec.seq} (граница postTools, режим ${spec.queueMode}): ${parts.join('; ')}. Lock pi.live.run передан напрямую gen #${spec.nextGenId} (без освобождения), inputs объединены в [${spec.mergedInputs.join(', ')}].${keptNote}`
+      },
+      noteNoActiveRunFinal: 'Нет активного run (pi.live пуст); перейти к границе final нельзя.',
+      noteFinalNewRun: (spec) =>
+        `seq ${spec.seq} (граница final, режим ${spec.queueMode}): ответ #${spec.answerId} рассчитал предыдущие inputs [${spec.oldInputs.join(', ')}] как done; тот же commit выбрал write и элементы очереди [${spec.placedIds.join(', ')}] и сразу запустил новый run gen #${spec.nextGenId}.`,
+      noteFinalIdle: (seq, answerId, oldInputs) =>
+        `seq ${seq} (граница final): ответ #${answerId} рассчитал [${oldInputs.join(', ')}] как done; пользовательских сообщений в очереди нет, поэтому run / generation / tools очищены, и pi.live вернулся к {}.`,
+      noteNoActiveRunFail: 'Нет активного run, который можно уронить или прервать.',
+      noteRunFailed: (seq, oldInputs, hasRemainingFollowUp) =>
+        `seq ${seq}: run упал / прерван! Текущие inputs [${oldInputs.join(', ')}] рассчитаны как unanswered (model_error), pi.live очищен; поскольку граница final не выполнилась, ${hasRemainingFollowUp ? 'элементы followUp из очереди остаются stranded в pi.inbox, и их wait() не завершится, пока не придёт другая submission или они не будут явно отозваны!' : 'inbox остаётся без изменений.'}`,
+    }),
+  },
 }

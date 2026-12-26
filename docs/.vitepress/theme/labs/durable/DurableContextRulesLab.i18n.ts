@@ -443,4 +443,100 @@ export const DURABLE_CONTEXT_RULES_LAB_COPY: Record<SiteLocale, DurableContextRu
       inActiveRange: '활성 범위 내',
     },
   },
+  ru: {
+    presetGroupLabel: 'Пресет примера transcript',
+    presets: {
+      capture: {
+        label: 'Снимок записей #8–#20',
+        summary:
+          'Полный снимок transcript из D.3.2: включает прерванный ответ #12, результаты tools #14/#16 не по порядку вокруг промежуточного пользовательского steer #15, оставшийся без ответа call-c (#17), edit #19 и head-summary #20.',
+      },
+      'fork-mid-tool': {
+        label: 'Fork между toolUse и результатами',
+        summary:
+          'Сценарий из примера 09: fork на записи ассистента #13, которая выпустила call-a и call-b. Дочерний диалог наследует историю до #13 без результатов #14/#16, поэтому правило 8 синтезирует в конце две записи missing_result!',
+      },
+      'edit-outside-head': {
+        label: 'Edit вне диапазона head',
+        summary:
+          'Граничная проверка: edit #9 находится до диапазона head (#10) и не имеет никакого эффекта; целевое сообщение заменяет только edit внутри диапазона (#19)!',
+      },
+    },
+    entryTexts: {
+      forkCutoffCall: 'вызывает call-a, call-b (граница fork parent.at = #13)',
+      editOutsideHead: 'edits: replace #11 → "IGNORED EDIT" (вне диапазона head)',
+      editInRange: 'edits: replace #11 (активен в диапазоне)',
+    },
+    outputCountChip: (count) => `Вывод: сообщений — ${count}`,
+    stepperAria: '9 шагов правил вывода контекста',
+    ruleSteps: {
+      'r1-3': {
+        short: 'Правила 1–3 · срез по head',
+        title: 'Правила 1–3: найти последний маркер head и вырезать активный диапазон',
+        explanation:
+          'Находим самую новую запись с указателем head (например, #20 с head: #10) и читаем только записи от этого стартового ID до конца; более старые записи (#8, #9) остаются на диске, но модели больше не отправляются.',
+      },
+      r4: {
+        short: 'Правило 4 · переопределение edits',
+        title: 'Правило 4: применить edits внутри диапазона (побеждает самый новый)',
+        explanation:
+          'Действуют только записи edit внутри диапазона head; самый новый edit для данной цели заменяет её текст (#19 заменяет #11) или скрывает её (omit), никогда не изменяя исходную сохранённую строку.',
+      },
+      'r5-6': {
+        short: 'Правила 5–6 · head вперёд, system на месте',
+        title: 'Правила 5–6: перенести маркер head в начало, оставить pi.system на месте',
+        explanation:
+          'Summary-запись с head (#20) переносится на индекс 1 выведенной очереди сообщений, а каждая запись pi.system (#10) остаётся там, где была записана, чтобы сохранить prefix caching и семантику инкрементального diff.',
+      },
+      r7: {
+        short: 'Правило 7 · результаты tools до steer',
+        title: 'Правило 7: разместить результаты tools в порядке вызовов перед промежуточными пользовательскими steer',
+        explanation:
+          'Provider-ы требуют, чтобы каждый toolResult шёл сразу после сообщения ассистента, выпустившего вызов: #16 (call-a) и #14 (call-b) переносятся сразу после #13 в порядке вызовов, перед промежуточным пользовательским steer #15!',
+      },
+      r8: {
+        short: 'Правило 8 · синтез missing_result',
+        title: 'Правило 8: синтезировать ошибочные результаты для повисших вызовов и отбросить осиротевшие результаты',
+        explanation:
+          'Если у вызова ассистента (например, call-c в #17 или call-a/b, отрезанных fork-ом) нет сохранённого результата, движок синтезирует ошибочный результат с isError: true и details.reason="missing_result", копируя timestamp ассистента.',
+      },
+      r9: {
+        short: 'Правило 9 · отбросить aborted/error/deferred',
+        title: 'Правило 9: исключить записи без модельного содержимого и ассистентов с aborted/error/deferred',
+        explanation:
+          'Наконец, отфильтровываем записи без модельного содержимого (#18 app.note, #19 app.edit) и записи ассистента со stopReason aborted, error или deferred (#12) — получается чистый запрос, готовый для provider.',
+      },
+    },
+    prevRule: '← Предыдущее правило',
+    nextRule: 'Следующее правило →',
+    entriesPaneTitle: 'Неизменяемые сохранённые записи (на диске только append)',
+    entriesCountChip: (count) => `Записей: ${count}`,
+    entriesListAria: 'Список неизменяемых сохранённых записей',
+    resizeHandleAria: 'Изменить размер панелей сохранённых записей и выведенных сообщений',
+    messagesPaneTitle: 'Выведенный context().messages (пересчитывается для каждого правила)',
+    messagesReadyChip: (count) => `Готово для provider · ${count}`,
+    messagesIntermediateChip: (count) => `Промежуточно · ${count}`,
+    messagesListAria: 'Список выведенных сообщений контекста модели',
+    originFromEntry: (id) => `из #${id}`,
+    originSynthetic: 'нет сохранённой записи (синтетическое)',
+    invariantLead: (short) => `${short}: `,
+    badges: {
+      rule5HeadFront: 'правило 5 · head поднят в начало',
+      rule6InPlace: 'правило 6 · оставлен на месте',
+      rule4ReplacedBy: (editId) => `правило 4 · заменено #${editId}`,
+      pendingRule9Drop: 'будет отброшено правилом 9',
+      rule7HoistedBefore15: 'правило 7 · перенесено перед #15',
+      rule7AlignedByCallOrder: 'правило 7 · выровнено по порядку вызовов',
+      rule8SyntheticError: 'правило 8 · синтетический isError',
+    },
+    entryStatuses: {
+      beforeHead: 'до head · не отправляется',
+      headTarget: (target) => `H · head #${target}`,
+      droppedByRule9: 'отброшено правилом 9',
+      editsTarget: (target) => `edits #${target}`,
+      noMessageContribution: 'нет сообщения для модели',
+      replacedByEdit: 'заменено edit',
+      inActiveRange: 'в активном диапазоне',
+    },
+  },
 }

@@ -1352,4 +1352,318 @@ export const DURABLE_CONCURRENCY_ABORT_COPY: Record<SiteLocale, DurableConcurren
       }),
     },
   },
+  ru: {
+    policyLabel: 'Политика join для wait (JoinPolicy)',
+    policyAria: 'Политика join для wait: failFast или allSettled',
+    policyFailFast: 'failFast (отменить всё при первом сбое)',
+    policyAllSettled: 'allSettled (дождаться завершения всех)',
+    formatCurrentDrill: (scenario, policy) => {
+      if (scenario === 'idle') return 'Активный сценарий: выполнение (готово к запуску)'
+      if (scenario === 'sibling-fail') return `Активный сценарий: сбой соседней задачи (${policy})`
+      if (scenario === 'parent-completing') return 'Активный сценарий: родитель удерживается в completing'
+      if (scenario === 'esc-abort') return 'Активный сценарий: двухфазный abort по Esc'
+      return 'Активный сценарий: blocked → orphaned'
+    },
+    scenariosToolbarAria: 'Запуск сценариев конкурентности и abort',
+    btnSiblingFail: 'Соседняя задача падает',
+    btnParentCompleting: 'Родитель завершается раньше (completing)',
+    btnEscAbort: 'Esc прерывает conversation (две фазы)',
+    btnOrphanAbort: 'Прервать blocked-задачу с незагруженным кодом (orphaned)',
+    btnResetTree: 'Сбросить дерево владения',
+    treeHeading: 'Дерево владения (выберите узел, чтобы изучить связи и состояние)',
+    treeAria: 'Дерево владения задач и conversation',
+    treeDataLabels: {
+      'conv-root': 'Корневая conversation conv 1 (без владельца)',
+      'gen-9': 'Generation #9 (pi.generation · владелец: conv 1)',
+      'tool-a': 'Tool A #12 (pi.tool · владелец: #9)',
+      'tool-b': 'Tool B #13 (pi.tool · владелец: #9)',
+      'sub-fg': 'Foreground Subagent #14 → дочерняя conv #20 → дочерняя gen #21',
+      'bg-anchor': 'background: true якорь #30 (app.subagent-anchor)',
+      'bg-worker': 'Фоновая задача #33 (дочерняя conv #32 · владелец: #30)',
+      'bg-reporter': 'Reporter #34 (app.subagent-reporter)',
+    },
+    treeRowTitles: {
+      'conv-root': 'Корневая conv 1',
+      'gen-9': 'Generation #9',
+      'tool-a': 'Tool A #12',
+      'tool-b': 'Tool B #13',
+      'sub-fg': 'Foreground Subagent #14 → conv #20',
+      'bg-anchor': '🚧 background: true якорь #30',
+      'bg-worker': 'Фоновая задача #33 (conv #32)',
+      'bg-reporter': 'Reporter #34',
+    },
+    detailsHeading: 'Двухфазное распространение и детали узла',
+    phase1Chip: '① Разметка abortRequested сверху вниз',
+    phase1BeforeCode:
+      'Scheduler каскадом проставляет персистентные маркеры abort вниз по дереву отдельными commit-ами и сразу останавливается на любом якоре ',
+    phase1AfterCode: '.',
+    phase2Chip: '② Обработчики очистки снизу вверх',
+    phase2BeforeCode: 'Листовые узлы (tools / дочерние conversation) выполняют компенсацию и первыми достигают ',
+    phase2AfterCode:
+      '; владелец запускает свой abort handler последним, что гарантирует: все наблюдаемые им исходы дочерних задач уже terminal.',
+    formatSelectedNode: (nodeId) => `Выбранный узел: ${nodeId}`,
+    btnUndoSpawnAttempt: 'Отменить недопустимую попытку spawn',
+    btnTryCompletingSpawn: '⚠️ Попытаться породить дочернюю задачу во время completing',
+    completingErrorLead: 'Транзакция отклонена на этапе prepare: ',
+    completingErrorBeforeCompleting: 'Порождать дочерние задачи запрещено, если владелец уже в состоянии ',
+    completingErrorBetweenCodes: ', ',
+    completingErrorAfterTerminal:
+      ' или уже помечен на abort (в том числе в том же commit, которым он завершается); сначала закоммитьте создание дочерней задачи, а родителя завершите следующим commit!',
+    waterfallHeading: 'Waterfall-таймлайн конкурентности и abort',
+    waterfallAria: 'Waterfall-таймлайн конкурентного wait и двухфазного abort',
+    colTaskStage: 'Задача / фаза',
+    colTransition: 'Переход состояния',
+    colTimelineAria: 'Таймлайн',
+    formatBarLabel: (label, start, end) => `${label}, окно ${start}–${end}`,
+    invariantOrphan: {
+      title: 'Инвариант orphaned: ',
+      beforeBlocked: 'Отсутствие кода само по себе лишь переводит задачу в ',
+      betweenBlockedAndJson: ' и никогда не делает её orphaned автоматически; только abort blocked-задачи завершает её с ',
+      betweenJsonAndStrong: ' и выводит её документ из оборота, ',
+      strongNoCleanup: 'не запуская никакого кода очистки',
+      afterStrong: '.',
+    },
+    invariantEsc: {
+      title: 'Двухфазный abort и фоновый firewall: ',
+      beforeBgCode: 'Маркеры abort распространяются сверху вниз, а обработчики очистки выполняются снизу вверх; якорь ',
+      betweenBgAndWait: ' останавливает обычный Esc и ',
+      betweenWaitAndAbort: ', а чтобы пересечь его, нужно явно вызвать ',
+      afterAbort: '.',
+    },
+    invariantCompleting: {
+      title: 'Пять правил completing: ',
+      beforeCode:
+        'исход зафиксирован, stage- и abort-обработчики больше не запускаются, задача по-прежнему считается живой, переход в terminal и вывод документа из оборота ждут завершения всей принадлежащей ей работы, а порождать дочерние задачи в состоянии ',
+      afterCode: ' строго запрещено.',
+    },
+    formatSiblingInvariantTitle: (policy) => `Семантика ${policy}: `,
+    invariantSiblingFailFast:
+      'Первая соседняя задача, завершившаяся не как completed, заставляет следующий commit координатора записать abortRequested всем остальным живым соседям, но сам ожидающий никогда не помечается; когда все дочерние задачи достигают terminal, ожидающий возобновляет decide и сам выбирает свой исход.',
+    invariantSiblingAllSettled:
+      'allSettled никогда не отменяет соседние задачи; он ждёт завершения каждой задачи из списка wait и читает все исходы разом.',
+    invariantIdle: {
+      title: 'Инвариант структурированной конкурентности: ',
+      beforeCode: 'Foreground-работа, запущенная задачей, принадлежит ей — владелец не может перейти в ',
+      afterCode:
+        ', пока вся принадлежащая ему работа не завершится, а abort владельца каскадом проходит по рёбрам владения и прерывает всё foreground-поддерево.',
+    },
+    nodeStates: {
+      siblingFail: (isFF) => ({
+        'conv-root': {
+          status: 'Busy · ждёт foreground',
+          detail: 'Корневая conversation ждёт, пока foreground-задача #9 завершится.',
+        },
+        'gen-9': {
+          status: isFF ? 'waiting → decide → failed' : 'waiting (allSettled) → decide',
+          detail: isFF
+            ? 'failFast никогда не помечает самого ожидающего! Когда каждая дочерняя задача достигает terminal, он возобновляет stage decide и сам коммитит failed.'
+            : 'При allSettled соседние задачи не прерываются; #9 ждёт, пока Tool A и foreground Subagent завершатся естественным образом, затем изучает все исходы вместе.',
+        },
+        'tool-a': {
+          status: isFF ? 'marked → terminal(aborted)' : 'running → terminal(completed)',
+          detail: isFF
+            ? 'Поскольку Tool B упал, scheduler записывает abortRequested в следующем commit координатора; Tool A выполняет компенсацию (возврат средств) и завершается как aborted.'
+            : 'allSettled не отменяет живых соседей, поэтому Tool A завершается нормально.',
+        },
+        'tool-b': {
+          status: 'terminal (failed)',
+          detail: 'Падает первым на seq 6 (например, отклонено списание expired-2), что запускает оценку join-политики родителя #9.',
+        },
+        'sub-fg': {
+          status: isFF ? 'marked → child conv aborted → aborted' : 'running → terminal(completed)',
+          detail: isFF
+            ? 'failFast помечает #14 и каскадом распространяет abort по рёбрам владения на дочернюю conv #20 и дочернюю gen #21, очищая снизу вверх.'
+            : 'При allSettled foreground subagent продолжает работу и дописывает ответ.',
+        },
+        'bg-anchor': {
+          status: 'completed · изолирован firewall',
+          detail: 'Якорь background: true находится вне поддерева владения #9 и никак не затрагивается сбоем соседа.',
+        },
+        'bg-worker': {
+          status: 'running (не затронут)',
+          detail: 'Фоновый subagent продолжает работать независимо.',
+        },
+        'bg-reporter': {
+          status: 'running (не затронут)',
+          detail: 'Reporter продолжает ждать фоновую дочернюю conversation, чтобы доставить её результат родителю.',
+        },
+      }),
+      parentCompleting: (spawnAttempted) => ({
+        'conv-root': {
+          status: 'Busy · waitForIdle ждёт',
+          detail: 'Задача в completing по-прежнему считается живой, поэтому conversation не становится idle преждевременно.',
+        },
+        'gen-9': {
+          status: spawnAttempted ? 'completing · новая дочерняя задача отклонена!' : 'completing (исход зафиксирован)',
+          detail: spawnAttempted
+            ? 'Заблокировано на этапе prepare транзакции: Error: Task owner 9 is completing! Если ошибку не перехватить, задача завершится как faulted, а commit откатится.'
+            : 'Родитель #9 закоммитил completed, но принадлежащие ему Tool A и foreground Subagent ещё работают, поэтому он остаётся в completing; stage- и abort-обработчики больше не запускаются, и scheduler коммитит финальный terminal, как только принадлежащая работа сойдёт к нулю.',
+        },
+        'tool-a': {
+          status: 'running (блокирует terminal родителя)',
+          detail: 'Foreground-потомок, принадлежащий #9; пока он не завершится, #9 не может выйти из completing, а его документ задачи — из оборота.',
+        },
+        'tool-b': {
+          status: 'terminal (completed)',
+          detail: 'Уже завершилась ранее.',
+        },
+        'sub-fg': {
+          status: 'running (блокирует terminal родителя)',
+          detail: 'Foreground subagent всё ещё активен и продлевает пребывание родителя #9 в completing.',
+        },
+        'bg-anchor': {
+          status: 'completed · не блокирует',
+          detail: 'Задача background: true никогда не удерживает родительскую задачу или conversation в completing.',
+        },
+        'bg-worker': {
+          status: 'running (независимый фон)',
+          detail: 'Не ограничен состоянием completing родителя.',
+        },
+        'bg-reporter': {
+          status: 'running (независимый фон)',
+          detail: 'Доставляет ответ в фоне.',
+        },
+      }),
+      escAbort: {
+        'conv-root': {
+          status: 'Esc прерывает foreground · queued inputs → aborted',
+          detail:
+            'Conversation.abort() помечает всю foreground-работу, закрывает queued inputs как unanswered(aborted), сохраняет queued writes и по умолчанию останавливается на фоновой границе.',
+        },
+        'gen-9': {
+          status: 'Фаза ① marked → фаза ② очищается последней (aborted)',
+          detail:
+            'Первой получает abortRequested на seq 17; собственный abort handler #9 может выполниться только последним, на seq 23–24, после того как каждый принадлежащий ему foreground-потомок достиг terminal!',
+        },
+        'tool-a': {
+          status: 'Фаза ① marked → фаза ② лист очищается первым',
+          detail: 'Помечена каскадом на seq 18; как листовой узел первой выполняет abort-компенсацию и коммитит terminal(aborted).',
+        },
+        'tool-b': {
+          status: 'Фаза ① marked → фаза ② лист очищается первым',
+          detail: 'Помечена каскадом на seq 18; первой выполняет компенсацию и коммитит terminal(aborted).',
+        },
+        'sub-fg': {
+          status: 'Фаза ① проходит в дочернюю conv → фаза ② очистка снизу вверх',
+          detail: 'Abort проникает в foreground дочернюю conv #20: сначала завершается дочерняя generation #21, затем #14.',
+        },
+        'bg-anchor': {
+          status: '🛡️ Firewall блокирует Esc!',
+          detail:
+            'Firewall background: true останавливает обычный каскад Esc! Чтобы пересечь его, нужно явно вызвать abort(ctx, { background: true }) или прервать дочернюю conversation напрямую.',
+        },
+        'bg-worker': {
+          status: 'running (под защитой firewall)',
+          detail: 'Esc его не затрагивает; продолжает выполнять фоновую задачу.',
+        },
+        'bg-reporter': {
+          status: 'running (под защитой firewall)',
+          detail: 'По-прежнему доставляет готовый ответ родительской conversation как follow-up.',
+        },
+      },
+      orphanAbort: {
+        'conv-root': {
+          status: 'Часть задач blocked / orphaned',
+          detail: 'Если после перезапуска определение задачи не загружено, она лишь переходит в blocked; автоматически orphaned она никогда не становится.',
+        },
+        'gen-9': {
+          status: 'waiting on [12, 13, 14]',
+          detail: 'Ждёт свой набор дочерних задач; получив исход orphaned от #12, узнаёт, что очистка не выполнялась.',
+        },
+        'tool-a': {
+          status: 'blocked(missing_task) → terminal(orphaned)',
+          detail:
+            'Пока код не загружен, не может выполниться ни сама задача, ни её abort handler; только явный abort коммитит { status: "orphaned", reason: "missing_task" } и выводит документ задачи из оборота — внешние побочные эффекты могут остаться неочищенными!',
+        },
+        'tool-b': {
+          status: 'terminal (completed)',
+          detail: 'Код на месте; завершилась нормально.',
+        },
+        'sub-fg': {
+          status: 'terminal (completed)',
+          detail: 'Код на месте; завершилась нормально.',
+        },
+        'bg-anchor': {
+          status: 'completed · firewall',
+          detail: 'Независимый фоновый якорь.',
+        },
+        'bg-worker': {
+          status: 'running',
+          detail: 'Нормально работает в фоне.',
+        },
+        'bg-reporter': {
+          status: 'running',
+          detail: 'Нормально работает в фоне.',
+        },
+      },
+      idle: (policy) => ({
+        'conv-root': {
+          status: 'running (активная conv)',
+          detail: 'Conversation верхнего уровня без владельца; держит текущую foreground generation и фоновый якорь.',
+        },
+        'gen-9': {
+          status: `waiting (${policy}) on [12, 13, 14]`,
+          detail: 'Задача generation владеет всеми tool-задачами этого хода и не может перейти в terminal, пока все дочерние задачи не завершатся.',
+        },
+        'tool-a': {
+          status: 'running',
+          detail: 'Foreground tool-задача, принадлежащая #9.',
+        },
+        'tool-b': {
+          status: 'running',
+          detail: 'Foreground tool-задача, принадлежащая #9.',
+        },
+        'sub-fg': {
+          status: 'running (foreground conv #20)',
+          detail: 'Foreground-conversation subagent-а, принадлежащая tool-задаче #14: abort #14 напрямую прерывает дочернюю conversation.',
+        },
+        'bg-anchor': {
+          status: 'background: true firewall',
+          detail: 'Фоновый якорь, принадлежащий conversation: и Esc, и waitForIdle() останавливаются здесь.',
+        },
+        'bg-worker': {
+          status: 'running (фоновая conv #32)',
+          detail: 'Подвешена под фоновым якорем; её время жизни охватывает несколько ходов родительской conversation.',
+        },
+        'bg-reporter': {
+          status: 'running (фоновый Reporter)',
+          detail: 'Пересылает сообщения фоновой дочерней conversation и передаёт ответы обратно родителю.',
+        },
+      }),
+    },
+    waterfallRows: {
+      siblingFail: (isFF) => ({
+        'wf-gen': { label: 'Generation #9', badge: isFF ? 'seq 11 decide → failed' : 'allSettled ждёт' },
+        'wf-b': { label: 'Tool B #13 (failed)', badge: 'seq 6 failed' },
+        'wf-a': { label: 'Tool A #12', badge: isFF ? 'seq 7 marked → aborted' : 'выполняется до конца' },
+        'wf-fg': { label: 'Foreground Subagent #14', badge: isFF ? 'seq 7 marked → aborted' : 'выполняется до конца' },
+        'wf-bg': { label: 'Фоновое поддерево #30/#33', badge: 'изолировано firewall' },
+      }),
+      parentCompleting: {
+        'wf-gen': { label: 'Generation #9', badge: 'seq 15 completing → seq 17 terminal' },
+        'wf-a': { label: 'Tool A #12', badge: 'seq 16 terminal(completed)' },
+        'wf-fg': { label: 'Foreground Subagent #14', badge: 'seq 16 отпускает родителя' },
+        'wf-bg': { label: 'Фоновое поддерево #30/#33', badge: 'не блокирует completing' },
+      },
+      escAbort: {
+        'wf-p1': { label: 'Фаза ① Разметка сверху вниз', badge: 'seq 17→18 abortRequested' },
+        'wf-fg': { label: 'Лист: дочерняя gen #21→#14', badge: 'seq 19–20 очистка первой (aborted)' },
+        'wf-ab': { label: 'Лист: Tool A/B', badge: 'seq 21–22 компенсация (aborted)' },
+        'wf-gen': { label: 'Фаза ② Очистка родителя #9', badge: 'seq 23–24 выполняется последней (aborted)' },
+        'wf-bg': { label: 'Firewall фонового якоря #30', badge: 'не помечен · продолжает работу' },
+      },
+      orphanAbort: {
+        'wf-blk': { label: 'Tool A #12 (код отсутствует)', badge: 'blocked: missing_task' },
+        'wf-orp': { label: 'abortTask(12): завершение как orphaned', badge: 'orphaned · очистка не выполнялась' },
+        'wf-gen': { label: 'Generation #9 наблюдает', badge: 'читает orphaned + выведенный документ' },
+      },
+      idle: (policy) => ({
+        'wf-gen': { label: 'Generation #9', badge: `waiting (${policy})` },
+        'wf-a': { label: 'Tool A #12', badge: 'running' },
+        'wf-b': { label: 'Tool B #13', badge: 'running' },
+        'wf-fg': { label: 'Foreground Subagent #14', badge: 'владеет conv #20' },
+        'wf-bg': { label: 'Фоновый якорь #30 + Reporter', badge: 'background: true' },
+      }),
+    },
+  },
 }

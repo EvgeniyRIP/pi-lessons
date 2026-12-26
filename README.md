@@ -10,7 +10,7 @@
 [![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4-5b4578?style=flat-square)](https://caizongyuan.github.io/pi-lessons/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8c6428?style=flat-square)](LICENSE)
 
-**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
 [**Read Online (Live Site) ↗**](https://caizongyuan.github.io/pi-lessons/) · [**Changelog**](CHANGELOG.md) · [**Contributing & Translations**](CONTRIBUTING.md)
 

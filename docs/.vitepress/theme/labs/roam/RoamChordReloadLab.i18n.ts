@@ -967,4 +967,218 @@ export const ROAM_CHORD_RELOAD_COPY: Record<SiteLocale, RoamChordReloadLabCopy> 
     reportHeading: 'RELOADREPORT 구조화 리포트',
     invariantLabel: 'Chord 핫 리로드 불변식: ',
   },
+  ru: {
+    phases: [
+      { id: 'load', index: 1, short: '1. Сборка и загрузка', title: '1. Сборка и загрузка (Load)' },
+      { id: 'staging', index: 2, short: '2. Синхронный staging', title: '2. Синхронный staging (Staging)' },
+      { id: 'commit', index: 3, short: '3. Атомарный commit', title: '3. Атомарный commit (Commit)' },
+      { id: 'rollout', index: 4, short: '4. Drain и rollout', title: '4. Drain старой работы и rollout по хостам (Drain & Rollout)' },
+    ],
+    scenarioLabel: 'Пресет сценария hot reload',
+    scenarioAria: 'Выбрать пресет сценария hot reload',
+    scenarioNormal: 'Обычный hot reload',
+    scenarioStagingRollback: 'Throw при staging (откат closure)',
+    scenarioDrainTimeout: 'Медленный вызов превышает 5s таймаут drain',
+    scenarioBaseSrc: 'Изменение базовых файлов src/',
+    inFlightSwitchAria: 'Переключить наличие выполняющегося вызова old: true',
+    inFlightSwitchPrefix: 'Выполняющийся старый вызов (',
+    inFlightSwitchSuffix: ')',
+    stepperAria: 'Четыре фазы hot reload в Chord',
+    prevPhaseBtn: 'Предыдущая фаза',
+    nextPhaseBtn: 'Следующая фаза',
+    resetBtn: 'Сбросить симуляцию перезагрузки',
+    ledgerHeading: 'Реестр версий плагинов и базы (Server → Worker → Browser)',
+    formatCurrentPhase: (title) => `Текущая: ${title}`,
+    verV1Kept: 'v1 (сохранена)',
+    verV1ClosureRollback: 'v1 (откат closure)',
+    verV2Switched: 'v2 (переключено)',
+    verV1ToV2Staging: 'v1 → v2 staging',
+    verV1PendingRestart: 'v1 (ожидает рестарта)',
+    verV1StagingThrowRollback: 'v1 (откат после throw при staging)',
+    verV1ClosureCascadeRollback: 'v1 (каскадный откат closure)',
+    verV1ToV2Candidate: 'v1 → кандидат v2',
+    verWebUiBlocked: 'v1 (публикация заблокирована)',
+    verWebUiRemounted: 'v2 (RemountAtApplies)',
+    verWebUiCommittedPending: 'v2 (закоммичено, ожидает push)',
+    verWebUiBuilding: 'v1 → v2 сборка',
+    verBaseSrcChanged: 'Обнаружено изменение исходников · restartNeeded',
+    verBaseHashUnchanged: 'Hash не изменился',
+    standbyChip: 'Ожидание',
+    baseServerChip: 'restartNeeded = true',
+    baseServerDetailStep1:
+      'BaseRecords обнаруживает изменения в apps/roam/src/ и сразу устанавливает restartNeeded = true.',
+    baseServerDetailOther:
+      'Hot reload отказывается заменять базовую логику ядра на месте; перед запуском pi-roam restart должен пройти startCheck.',
+    baseServerExtra: 'ObservedPlugins приостанавливает публикацию новых Web-бандлов, чтобы избежать расхождения контрактов frontend/backend.',
+    baseWorker: {
+      chip: 'Продолжает работать на v1',
+      detail: 'Session Worker сохраняет текущий процесс и загруженные версии, не запуская drain или рестарт плагинов.',
+      extra: 'Идущие разговоры не затрагиваются, пока pi-roam restart не выполнит согласованный рестарт.',
+    },
+    baseBrowser: {
+      chip: 'Публикация скриптов заблокирована',
+      detail: 'Server блокирует публикацию новых Web-скриптов (webPublished: false); клиенты остаются на совместимом UI v1.',
+      extra: 'Баннер статуса вверху просит операторов убедиться, что startCheck проходит, и затем запустить pi-roam restart.',
+    },
+    baseInvariantStep1:
+      'BaseRecords обнаруживает изменения базового apps/roam/src/ в фазе 1 и устанавливает restartNeeded = true: базовый код нельзя заменить на месте через перезагрузку плагинов.',
+    baseInvariantOther:
+      'Инвариант защитной блокировки: пока restartNeeded = true, Chord никогда не публикует новые Web-скрипты в браузеры; операторы должны пройти startCheck и выполнить pi-roam restart для полного переключения.',
+    loadServer: {
+      chip: 'esbuild + CodeCache',
+      detail: 'ObservedPlugins компилирует изменённые плагины в новые Facet и переиспользует V8 CodeCache для ускорения вычисления.',
+      extra: 'Если отдельный плагин не проходит синтаксис или вычисление верхнего уровня, изолируется только он и остаётся на v1.',
+    },
+    loadWorker: {
+      chip: 'Ожидание артефактов сборки',
+      detail: 'Worker запускают готовые артефакты напрямую через createPluginRuntime, никогда не запуская esbuild.',
+      extra: 'Тем временем живые Attempt v1 продолжают обслуживать боевые RPC на полной скорости.',
+    },
+    loadBrowser: {
+      chip: 'Работает v1',
+      detail: 'Браузеры ещё не получили уведомлений о новых скриптах; HeldStore и PageSlot сохраняют текущий вид.',
+      extra: 'Браузерные скрипты рассылаются только после успешных commit на Server и Worker.',
+    },
+    loadInvariant:
+      'Фаза 1 (Load) выполняет только изолированную компиляцию и вычисление модулей: esbuild работает исключительно на Server (автоматически останавливаясь в простое), а Worker потребляют бандлы напрямую через createPluginRuntime, чтобы беречь бюджет памяти.',
+    stagingRollbackServer: {
+      chip: 'Сработал откат closure',
+      detail:
+        'Provider v2 выбрасывает ошибку при синхронном пробном setup → откат к v1; Consumer v2 записал зависимость от Provider v2 → каскадно откатывается к v1 по правилу Closure Rule!',
+      extra: 'Независимый Web UI (pi.web.theme) проходит staging и остаётся в наборе обновлений.',
+    },
+    stagingRollbackWorker: {
+      chip: 'Пробный прогон на recording self',
+      detail: 'Recording self проверяет фабрики объектов без побочных эффектов, рано выявляя пробелы в контрактах и не изменяя реальные документы.',
+      extra: 'Ни затронутый Provider, ни Consumer не попадают в список рестарта старой работы.',
+    },
+    stagingRollbackBrowser: {
+      chip: 'Кандидат Web UI готов',
+      detail: 'Независимый плагин Web UI не входит в closure отката и ждёт обычного обновления после атомарного commit в фазе 3.',
+      extra: 'Неудачные серверные плагины никогда не передают в браузер недоделанные контракты.',
+    },
+    stagingRollbackInvariant:
+      'Фаза 2 (правило Closure Rule при staging): синхронный staging выполняется на recording self без побочных эффектов. Когда Provider v2 выбрасывает ошибку, каждый одновременно обновляемый Consumer, чьи записанные зависимости указывают на него, должен вместе с ним откатиться к v1, а несвязанные плагины не затрагиваются.',
+    stagingPassServer: {
+      chip: 'Полный staging пройден',
+      detail: 'Provider v2, Consumer v2 и Web UI v2 проходят синхронный пробный прогон на recording self без конфликтов контрактов.',
+      extra: 'Записывает стартовые зависимости каждого объекта-преемника для барьера активации в фазе 4.',
+    },
+    stagingPassWorker: {
+      chip: 'Граф зависимостей записан',
+      detail: 'Новые фабрики ничего не пишут в постоянные документы или таблицы, но каждый handle и сигнатура контракта проверены.',
+      extra: 'Существующие объекты v1 не прерываются во время staging.',
+    },
+    stagingPassBrowser: {
+      chip: 'Ожидание атомарного commit',
+      detail: 'Клиенты остаются на v1 и ждут переключения реестра в фазе 3, прежде чем загрузить новый бандл.',
+      extra: 'Соблюдается строгий порядок rollout Server → Worker → клиенты.',
+    },
+    stagingPassInvariant:
+      'Фаза 2 (синхронный staging) заранее проверяет все фабрики и closure зависимостей с помощью recording self: к атомарному commit в фазе 3 переходит только набор, прошедший staging.',
+    commitServerChipRollback: 'Частичный атомарный commit',
+    commitServerChipFull: 'Полный атомарный commit',
+    commitServerDetailRollback:
+      'Единый атомарный пакет заменяет только бесконфликтный Web UI v2; таблицы контрактов Provider и Consumer остаются закреплёнными на v1.',
+    commitServerDetailFull:
+      'Единый атомарный пакет заменяет обслуживаемые таблицы контрактов, реестры и вклады Facet, пробуждая hold, припаркованные на непривязанных контрактах.',
+    commitServerExtra: 'Промежуточное состояние, в котором контракты обновлены раньше переключения реестров, возникнуть не может.',
+    commitWorkerChipRollback: 'Рестарт сервиса не нужен',
+    commitWorkerChipFull: 'Пометить объекты как restarted',
+    commitWorkerDetailRollback: 'Provider и Consumer остаются на v1; существующие живые Attempt продолжают обслуживание на месте.',
+    commitWorkerDetailFull:
+      'Затронутые живые объекты помечаются как restarted для фазы 4: старые Attempt берут на себя drain old: true, а новые вызовы паркуются у входа преемника.',
+    commitWorkerExtraInFlight: '1 вызов, уже выполнявшийся в момент commit, классифицирован как old: true.',
+    commitWorkerExtraIdle: 'Нет выполняющихся старых вызовов; фаза 4 может переключиться немедленно.',
+    commitBrowser: {
+      chip: 'Подготовка push скриптов',
+      detail: 'Server записывает проверенные бандлы Web UI v2 в манифест релиза, готовый уведомить вкладки о remount.',
+      extra: 'Удалённые handle объектов в HeldStore остаются подключёнными без разрывов.',
+    },
+    commitInvariantRollback:
+      'Фаза 3 (атомарный commit): Provider и Consumer внутри closure отката сохраняют контракты v1 нетронутыми; атомарно коммитится только независимый Web UI v2, и кластер остаётся строго согласованным.',
+    commitInvariantFull:
+      'Фаза 3 (атомарный commit): хост заменяет таблицы контрактов и реестры одним атомарным пакетом; любой вызов, уже выполнявшийся в момент commit, становится old: true, а новые вызовы направляются к версии-преемнику.',
+    rolloutRollbackServer: {
+      chip: 'Rollout только Web UI',
+      detail: 'ReloadReport фиксирует ошибку staging у Provider и откат closure у Consumer; публикуется только Web UI v2.',
+      extra: 'Сервер не простаивает ни секунды; разработчик исправляет Provider и снова запускает Apply.',
+    },
+    rolloutRollbackWorker: {
+      chip: 'v1 работает без рестарта',
+      detail: 'Provider и Consumer остаются на v1, не вызывая seal fence или рестарта Attempt.',
+      extra: 'Выполняющиеся бизнес-вызовы полностью изолированы от сломанного изменения.',
+    },
+    rolloutRollbackBrowser: {
+      chip: 'RemountAtApplies выполнен',
+      detail: 'Браузер делает remount Web UI v2 на месте, сохраняя HeldStore и PageSlot и выполняя два дополнительных React commit для освобождения старых замыканий.',
+      extra: 'Несвязанные обновления UI применяются как обычно.',
+    },
+    rolloutRollbackInvariant:
+      'Итог rollout в фазе 4: сломанное изменение изолировано правилом Closure Rule в фазе 2, сервер стабильно работает на v1, а независимый Web UI v2 всё равно чисто завершает обновление через RemountAtApplies.',
+    rolloutImmediateServer: {
+      chip: 'Server v2 готов',
+      detail: 'Server завершил трёхступенчатый rollout через Worker и Browser (Server → Worker → Client).',
+      extra: 'Нет выполняющихся вызовов old: true; длительность drain — 0 ms.',
+    },
+    rolloutImmediateWorker: {
+      chip: 'Активация v2 без ожидания',
+      detail: 'Без выполняющихся старых вызовов старый Attempt сразу закрывает нативные handle, и преемник v2 активируется на существующих документах и таблицах.',
+      extra: 'Seal fence снимается без какой-либо блокировки.',
+    },
+    rolloutImmediateBrowser: {
+      chip: 'RemountAtApplies выполнен',
+      detail: 'Клиент применяет новый скрипт и выполняет RemountAtApplies: состояние HeldStore и PageSlot сохраняется, а два дополнительных React commit освобождают устаревшие ссылки на alternate fiber.',
+      extra: 'Позиция прокрутки, черновики ввода и подписки сессии полностью сохраняются.',
+    },
+    rolloutImmediateInvariant:
+      'Фаза 4 (нет старой работы для drain): без выполняющихся вызовов old: true старый Attempt сразу запечатывается и освобождает handle, преемник v2 принимает работу за миллисекунды, а RemountAtApplies в браузере сохраняет состояние HeldStore и PageSlot.',
+    rolloutTimeoutServer: {
+      chip: 'Превышен 5s лимит seal',
+      detail: 'Вызов old: true занял 6.5s, превысив reloadDrainTimeout = 5000ms; seal fence срабатывает принудительно!',
+      extra: 'ReloadReport записывает событие принудительного seal, чтобы один медленный вызов не мог бесконечно заклинить hot reload.',
+    },
+    rolloutTimeoutWorker: {
+      chip: 'Принудительный seal → v2 активен',
+      detail: 'Seal fence принудительно закрывает нативные handle старого Attempt и активирует преемника v2; записи, закоммиченные до seal, остаются целыми, а запоздалые записи после seal отклоняются.',
+      extra: 'Не даёт старому и новому Attempt одновременно владеть одним нативным ресурсом или рвать документы конкурентными записями.',
+    },
+    rolloutTimeoutBrowser: {
+      chip: 'RemountAtApplies выполнен',
+      detail: 'Как только преемник v2 принимает работу, браузер завершает RemountAtApplies, и HeldStore перепривязывается к v2 без потери PageSlot.',
+      extra: 'Два дополнительных React commit сбрасывают замыкания, указывающие на выведенный из работы бандл плагина.',
+    },
+    rolloutTimeoutInvariant:
+      'Инвариант seal fence в фазе 4 (6.5s > 5000ms): когда медленный старый вызов превышает reloadDrainTimeout, seal fence принудительно закрывает старые нативные handle и отпускает преемника; записи, закоммиченные до seal, в безопасности, а записи старого кода после seal блокируются.',
+    rolloutGracefulServer: {
+      chip: 'Трёхуровневый rollout завершён',
+      detail: 'Server → Worker → Browser активированы по порядку; ReloadReport полностью зелёный, restartNeeded = false.',
+      extra: 'old: true естественно завершился за 1.2s, намного меньше лимита 5.0s.',
+    },
+    rolloutGracefulWorker: {
+      chip: 'Плавный drain за 1.2s → v2',
+      detail: 'Старый Attempt завершает работу old: true (включая доверенные нижестоящие вызовы, распространённые через CallNode) за 1.2s, затем запечатывается и передаёт управление, и преемник v2 активируется на существующих документах.',
+      extra: 'Новые запросы, пришедшие во время drain, автоматически паркуются у входа новой версии — ни один вызов не теряется.',
+    },
+    rolloutGracefulBrowser: {
+      chip: 'RemountAtApplies выполнен',
+      detail: 'После переключения Worker браузер выполняет RemountAtApplies: подписки HeldStore и PageSlot остаются целыми, а React выполняет два дополнительных commit для очистки alternate fiber.',
+      extra: 'Без полной перезагрузки страницы и без утечек памяти при hot reload.',
+    },
+    rolloutGracefulInvariant:
+      'Инвариант плавного drain в фазе 4: старый Attempt завершает вызовы old: true, выполнявшиеся в момент commit (1.2s < 5000ms), затем запечатывается и передаёт управление, и преемник сразу активируется поверх существующих документов и таблиц; RemountAtApplies в браузере сохраняет HeldStore и PageSlot.',
+    drainFenceHeading: 'Drain старой работы и seal fence (SEAL FENCE)',
+    drainChipBase: 'База изменена · drain пропущен',
+    drainChipImmediate: '0 ms · немедленное переключение',
+    drainChipTimeout: '6,500 ms > 5,000 ms · принудительный seal',
+    drainChipGraceful: '1,200 ms < 5,000 ms · плавный drain',
+    meterLabel: 'Длительность drain старой работы vs. лимит seal 5000ms',
+    fenceBeforeChip: 'Записи, закоммиченные до seal',
+    fenceBeforeDesc: 'Полностью сохранены; преемник v2 активируется прямо на последних ревизиях документов и таблиц.',
+    fenceAfterChip: 'Запоздалые записи после seal',
+    fenceAfterTimeoutDesc: 'Старые нативные handle принудительно закрываются, а запоздалые записи отклоняются seal fence, предотвращая рваные записи от двух версий.',
+    fenceAfterCleanDesc: 'Старые вызовы естественно завершились до seal — конфликтов запоздалых записей нет.',
+    reportHeading: 'Структурированная квитанция RELOADREPORT',
+    invariantLabel: 'Инвариант hot reload в Chord: ',
+  },
 }

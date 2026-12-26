@@ -204,7 +204,7 @@ test('all built pages across 4 locales preserve figure/table counts, unique IDs,
 
   // Japanese & Korean full editions (mirroring English 32-page structure + changelog/contributing)
   const mirroredPages = enPages.filter((p) => p !== 'index.html')
-  for (const loc of ['ja', 'ko']) {
+  for (const loc of ['ja', 'ko', 'ru']) {
     auditHtml(`${loc}/index.html`)
     for (const rel of mirroredPages) {
       auditHtml(`${loc}/${rel}`)
@@ -261,6 +261,7 @@ test('4-language Pi Technical Library E2E: default English home, Zero-to-Hero la
     ['zh-CN/', '技术文库'],
     ['ja/', 'Pi 技術ライブラリ'],
     ['ko/', 'Pi 기술 라이브러리'],
+    ['ru/', 'Техническая библиотека Pi'],
   ] as const) {
     await page.goto(`${baseUrl}${loc}`, { waitUntil: 'networkidle' })
     await expect(page.getByRole('heading', { level: 1 })).toContainText(heading)
@@ -362,6 +363,7 @@ test('4-language Pi Technical Library E2E: default English home, Zero-to-Hero la
     'zh-CN/pi-durable/ch05/section-03',
     'ja/pi-roam/zero-to-hero',
     'ko/pi-agent/zero-to-hero',
+    'ru/pi-durable/zero-to-hero',
   ]) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' })
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
@@ -416,6 +418,10 @@ test('4-language chapter routes, smart cross-locale switcher (zero 404s), and lo
     'ko/pi-agent/ch04/coding-agent-core',
     'ko/pi-durable/ch05/tasks-sleeping-signals',
     'ko/pi-roam/ch03/things-and-world',
+    'ru/pi-agent/ch03/agent-loop',
+    'ru/pi-agent/ch04/coding-agent-core',
+    'ru/pi-durable/ch05/tasks-sleeping-signals',
+    'ru/pi-roam/ch03/things-and-world',
   ]
 
   for (const route of routesToVerify) {
@@ -432,6 +438,7 @@ test('4-language chapter routes, smart cross-locale switcher (zero 404s), and lo
   )
   expect(localeHrefs.some((h) => h.includes('/ja/pi-durable/ch05/tasks-sleeping-signals'))).toBe(true)
   expect(localeHrefs.some((h) => h.includes('/ko/pi-durable/ch05/tasks-sleeping-signals'))).toBe(true)
+  expect(localeHrefs.some((h) => h.includes('/ru/pi-durable/ch05/tasks-sleeping-signals'))).toBe(true)
   expect(localeHrefs.some((h) => h.includes('/zh-CN/pi-durable/ch05/section-01'))).toBe(true)
 
   // Verify English & Korean labs render with zero leaked Chinese characters, and JA renders kana

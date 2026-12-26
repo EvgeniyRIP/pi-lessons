@@ -804,4 +804,171 @@ export const PI_TRUST_LADDER_LAB_COPY: Record<SiteLocale, PiTrustLadderLabCopy> 
         ' 항목이 선택되지 않았습니다. 체크하면 "신뢰 확인은 뜨지만 0개만 로드되는" 탐색 범위 불일치를 관찰할 수 있습니다.',
     },
   },
+  ru: {
+    cliItems: [
+      { value: 'none', label: 'Без флага переопределения' },
+      { value: 'approve', label: '--approve (-a)' },
+      { value: 'no-approve', label: '--no-approve (-na)' },
+    ],
+    defaultTrustItems: [
+      { value: 'ask', label: 'ask (глобальное значение по умолчанию)' },
+      { value: 'always', label: 'always (всегда доверять)' },
+      { value: 'never', label: 'never (никогда не доверять)' },
+    ],
+    modeItems: [
+      { value: 'interactive', label: 'interactive (с UI)' },
+      { value: 'headless', label: 'print · json · rpc (без UI)' },
+    ],
+    hookItems: [
+      { value: 'undecided', label: 'undecided (передать следующей ступени)' },
+      { value: 'yes', label: 'yes (extension разрешает)' },
+      { value: 'no', label: 'no (extension запрещает)' },
+    ],
+    storeItems: [
+      { value: 'none', label: 'Нет подходящей записи' },
+      { value: 'parent-true', label: 'Родительский каталог = true' },
+      { value: 'cwd-false', label: 'Текущий каталог = false' },
+    ],
+    presets: {
+      groupAria: 'Пресеты сценариев доверия к проекту',
+      label: 'А что если…',
+      untrustedClone: 'Недоверенный репозиторий в headless-режиме',
+      emptyPiAgents: 'Только пустой .pi/ и AGENTS.md',
+      outerSkills: '.agents/skills вне корня git',
+      cliNoApprove: 'Чистый каталог с --no-approve',
+      reset: 'Сбросить аудит доверия',
+    },
+    repoSection: {
+      heading: '1. Содержимое каталога репозитория (отметьте элементы, присутствующие в склонированной папке)',
+      emptyPiDirAria: 'Добавить пустой каталог .pi/',
+      emptyPiDirLabel: 'Пустой каталог .pi/',
+      settingsSessionDirAria: 'Добавить .pi/settings.json (с sessionDir)',
+      settingsSessionDirLabel: '.pi/settings.json (с sessionDir)',
+      extensionsDirAria: 'Добавить каталог .pi/extensions/',
+      agentsMdAria: 'Добавить context-файл AGENTS.md',
+      outerSkillsAria: 'Добавить ../.agents/skills вне корня git',
+      outerSkillsLabel: '../.agents/skills (вне корня git)',
+    },
+    selectLabels: {
+      cliFlag: 'Флаг переопределения CLI',
+      preTrustHook: 'Значение, возвращаемое pre-trust hook',
+      storedTrust: 'Сохранённая запись trust.json',
+      defaultProjectTrust: 'Глобальный defaultProjectTrust',
+      runMode: 'Режим запуска',
+    },
+    reasons: {
+      cliApprove:
+        'CLI --approve имеет наивысший приоритет и сразу даёт TRUSTED (только для этого запуска; trust.json не записывается).',
+      cliNoApprove:
+        'CLI --no-approve срабатывает до сканирования ресурсов проекта, давая UNTRUSTED даже тогда, когда в репозитории нет защищённых элементов!',
+      noTrustResources:
+        'Не найдено ни одного из 8 защищённых элементов .pi и ни одного .agents/skills: пустой .pi/ или один лишь AGENTS.md никогда не запускают процедуру доверия → TRUSTED.',
+      hookYes:
+        'На этапе pre-trust выполняются только пользовательские и CLI extensions (чтобы project extensions не могли одобрить сами себя); побеждает первый handler, вернувший "yes" → TRUSTED.',
+      hookNo:
+        'Handler extension на этапе pre-trust вернул "no" для блокировки → UNTRUSTED; последующие ступени пропускаются.',
+      storeParentTrue:
+        'findNearestTrustEntry() нашёл в ~/.pi/agent/trust.json запись true для родительского каталога → TRUSTED.',
+      storeCwdFalse:
+        'findNearestTrustEntry() нашёл сохранённую запись-отказ false для текущего каталога → UNTRUSTED.',
+      defaultAlways:
+        'Действует глобальная настройка defaultProjectTrust="always" (этот ключ читается только из глобального settings.json) → TRUSTED.',
+      defaultNever: 'Действует глобальная настройка defaultProjectTrust="never" → UNTRUSTED.',
+      headless:
+        'В режимах print / JSON / RPC нет интерактивного UI для запроса пользователю, поэтому происходит откат к UNTRUSTED.',
+      prompt:
+        'Показывается интерактивный запрос «Trust project folder?» (5 вариантов); до подтверждения или при отмене проект считается UNTRUSTED.',
+    },
+    rungs: {
+      cli: {
+        title: '1 · Переопределение через CLI',
+        rule: '--approve (-a) / --no-approve (-na) срабатывают сразу, до сканирования ресурсов',
+        outcomeApprove: 'Совпало → TRUSTED',
+        outcomeNoApprove: 'Совпало → UNTRUSTED',
+        outcomeNone: 'Не передан, продолжаем',
+      },
+      resources: {
+        title: '2 · Нет ресурсов, требующих доверия',
+        rule: 'Сканирует 8 защищённых элементов .pi/ плюс .agents/skills вплоть до корня файловой системы (пустой .pi/ и AGENTS.md не срабатывают)',
+        outcomeDetected: 'Найдены защищённые ресурсы, продолжаем',
+        outcomeNone: 'Нет защищённых элементов → TRUSTED',
+      },
+      hook: {
+        title: '3 · Hook extension project_trust',
+        rule: 'На pre-trust загружаются только пользовательские и CLI extensions; побеждает первый yes / no',
+        outcomeYes: 'Вернул yes → TRUSTED',
+        outcomeNo: 'Вернул no → UNTRUSTED',
+        outcomeUndecided: 'Вернул undecided, продолжаем',
+      },
+      store: {
+        title: '4 · ~/.pi/agent/trust.json',
+        rule: 'findNearestTrustEntry() поднимается вверх от cwd в поисках ближайшей явной записи',
+        outcomeParentTrue: 'Родительский true → TRUSTED',
+        outcomeCwdFalse: 'Текущий каталог false → UNTRUSTED',
+        outcomeNone: 'Записи нет, продолжаем',
+      },
+      default: {
+        title: '5 · defaultProjectTrust',
+        rule: 'Только глобальная настройка: always → TRUSTED · never → UNTRUSTED · ask → следующая ступень',
+        outcomeAlways: 'always → TRUSTED',
+        outcomeNever: 'never → UNTRUSTED',
+        outcomeAsk: 'ask, продолжаем',
+      },
+      prompt: {
+        title: '6 · Запрос в UI / откат в headless',
+        rule: 'interactive показывает запрос подтверждения (отмена = UNTRUSTED); print · json · rpc без UI → UNTRUSTED',
+        outcomeHeadless: 'Нет интерактивного UI → UNTRUSTED',
+        outcomeInteractive: 'Показать запрос с 5 вариантами (без одобрения = UNTRUSTED)',
+      },
+    },
+    invariant: {
+      winnerHeading: (step) => `Сработала ступень #${step} · итоговый вердикт:`,
+      decisionTrusted: 'TRUSTED',
+      decisionPrompt: 'Ожидается подтверждение в интерактивном запросе (отмена = UNTRUSTED)',
+      decisionUntrusted: 'UNTRUSTED',
+    },
+    ladder: {
+      sectionAria: 'Цепочка решений resolveProjectTrusted из 6 ступеней',
+      heading: '6 СТУПЕНЕЙ RESOLVEPROJECTTRUSTED() (ПОБЕЖДАЕТ ПЕРВЫЙ ОТВЕТ · CA/src/core/project-trust.ts:46)',
+      finalTrusted: 'Итоговое состояние: TRUSTED',
+      finalPrompt: 'Итоговое состояние: PROMPT (по умолчанию UNTRUSTED)',
+      finalUntrusted: 'Итоговое состояние: UNTRUSTED',
+      skippedOutcome: 'Не достигнуто (решено выше)',
+    },
+    audit: {
+      sectionAria: 'Полоса аудита обходов при недоверии',
+      chip: 'Всё равно загружено (аудит безопасности)',
+      headingTrusted:
+        'Внимание: эти элементы по своей природе обходят gate доверия к проекту и остаются активными, даже если в доверии отказано!',
+      headingUntrusted:
+        'Тревога: проект UNTRUSTED / не одобрен, но элементы ниже всё равно обошли gate доверия и вступили в силу!',
+      agentsMdTitle: 'AGENTS.md (context-файл, внедряемый в system prompt)',
+      agentsMdDetail:
+        'loadProjectContextFiles() никогда не проверяет доверие к проекту! Остановить его отправку модели может только --no-context-files (-nc).',
+      sessionDirTitle: '.pi/settings.json → sessionDir (каталог сессий уже прочитан)',
+      sessionDirDetail:
+        'Каталог сессий определяется ещё до окончания оценки доверия (CA/src/main.ts:688); даже при отказе в доверии репозиторий может перенаправить место записи файлов сессий (остальные настройки проекта сбрасываются в {}).',
+    },
+    gates: {
+      sectionAria: 'Список разрешённого и заблокированного gate доверия',
+      heading: 'Ресурсы проекта под контролем gate доверия',
+      extensionsAbsent: 'Отсутствует в каталоге',
+      extensionsLoaded: 'Загружено (выполняется с привилегиями хоста)',
+      extensionsBlocked: 'Загрузка заблокирована',
+      settingsChip: '.pi/settings.json (обычные ключи)',
+      settingsAbsent: 'Файл отсутствует',
+      settingsMerged: 'Слито в действующие настройки (кроме 4 только глобальных ключей)',
+      settingsCleared: 'Сброшено в {} (но sessionDir уже был прочитан до вердикта!)',
+    },
+    boundary: {
+      sectionAria: 'Заметка о границе для каталога skills вне корня git',
+      heading: 'НЕСОВПАДЕНИЕ ГРАНИЦ: ../.AGENTS/SKILLS (ВНЕ КОРНЯ GIT)',
+      triggeredChip: 'Вызывает запрос, но загружает 0 skills',
+      triggeredDetail:
+        ' ищется вверх до корня файловой системы (trust-manager.ts:196), поэтому запускает оценку доверия; однако обнаружение skills останавливается на корне git (package-manager.ts:468), так что даже при выданном доверии ни один skill из него не загрузится!',
+      untriggeredPrefix: 'Каталог вне корня git ',
+      untriggeredSuffix:
+        ' не отмечен. Отметьте его, чтобы увидеть несовпадение обходов: доверие запрашивается, а skills загружается 0.',
+    },
+  },
 }

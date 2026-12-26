@@ -1,6 +1,6 @@
 import type { SiteLocale } from './i18n'
 
-const LOCALE_PREFIX_RE = /^\/(?:zh-CN|ja|ko)(?=\/|$)/
+const LOCALE_PREFIX_RE = /^\/(?:zh-CN|ja|ko|ru)(?=\/|$)/
 
 const EN_TO_ZH_ROUTE: Record<string, string> = {
   '/pi-agent/ch01/monorepo': '/pi-agent/ch01/monorepo',
@@ -72,7 +72,7 @@ export function normalizeRoutePath(rawPath: string): string {
   clean = clean.replace(/(^|\/)index(?:\.html|\.md)?$/, '$1')
   clean = clean.replace(/\.(?:html|md)$/, '')
   if (clean.length > 1 && clean.endsWith('/')) {
-    if (!/^\/(?:zh-CN|ja|ko|pi-agent|pi-durable|pi-roam)\/$/.test(clean) && !/^\/(?:zh-CN|ja|ko)\/(?:pi-agent|pi-durable|pi-roam)\/$/.test(clean)) {
+    if (!/^\/(?:zh-CN|ja|ko|ru|pi-agent|pi-durable|pi-roam)\/$/.test(clean) && !/^\/(?:zh-CN|ja|ko|ru)\/(?:pi-agent|pi-durable|pi-roam)\/$/.test(clean)) {
       clean = clean.slice(0, -1)
     }
   }

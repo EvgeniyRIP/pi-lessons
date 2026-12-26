@@ -128,6 +128,7 @@ function scanMarkdown(dir) {
       if (route.startsWith('/zh-CN/')) locale = 'zh-CN'
       else if (route.startsWith('/ja/')) locale = 'ja'
       else if (route.startsWith('/ko/')) locale = 'ko'
+      else if (route.startsWith('/ru/')) locale = 'ru'
 
       if (locale !== 'zh-CN') {
         const title = extractFrontmatterTitle(content, rel)
@@ -297,5 +298,5 @@ fs.writeFileSync(path.join(generatedDir, 'search-index.json'), searchPayload, 'u
 fs.writeFileSync(path.join(publicFigureDir, '_search-index.json'), searchPayload, 'utf8')
 
 console.log(
-  `Prepared ${count} lazy figure JSONs, ${sections.length} searchable sections across 4 locales, and ${figureEntries.length} searchable figures.`,
+  `Prepared ${count} lazy figure JSONs, ${sections.length} searchable sections across 5 locales, and ${figureEntries.length} searchable figures.`,
 )

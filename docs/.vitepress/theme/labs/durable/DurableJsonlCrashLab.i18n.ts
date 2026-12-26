@@ -395,4 +395,86 @@ export const DURABLE_JSONL_CRASH_COPY: Record<SiteLocale, DurableJsonlCrashLabCo
         'JsonlStorage.open() 정상 복구: 개행 없는 잘린 행과 모든 미확정 사이드카 꼬리를 잘라냈습니다. 스토리지는 seq 5로 롤백되며(doc 2 → {"n":2}, task 12 → running · intent, Harness 재오픈 시 pending으로 전환), 다음 커밋은 seq 6을 재사용합니다!',
     },
   },
+  ru: {
+    crashPointLabel: 'Точка сбоя',
+    presetToolbarAria: 'Панель точек внедрения сбоя JSONL',
+    presetLabels: {
+      'mid-sidecar': '1. Посреди записи sidecar',
+      'before-marker': '2. Sidecar записан · до marker',
+      'torn-marker': '3. Порванный marker (без \\n)',
+      'before-gc': '4. После marker · до GC',
+      'power-reorder': '5. Переупорядоченный flush при отключении питания',
+    },
+    fsyncToggleLabel: 'Включить барьер долговечности fsync',
+    fsyncToggleAria: 'Включить барьер долговечности fsync',
+    reopenButton: '↻ Переоткрыть каталог',
+    backToCrashButton: 'Назад к моменту сбоя',
+    ramCardHeading: 'Энергозависимая память / page cache ОС (RAM · стирается при сбое)',
+    statusOpenFailed: 'OPEN не удался: JsonlCorruptionError',
+    statusOpenRecovered: 'OPEN восстановлен',
+    statusBeforeCrash: 'Состояние до сбоя',
+    ramSummaryReopenCorrupt:
+      'Запуск нового процесса: JsonlStorage.open() обнаружил отсутствующие закоммиченные указатели, прервал открытие и выбросил JsonlCorruptionError.',
+    ramSummaryReopenOk:
+      'Новый процесс перестроил индекс в памяти: загружены только записи, подтверждённые marker в main.jsonl на диске.',
+    ramSummaryBeforeGc:
+      'Состояние в памяти уже опубликовало seq 6 (новый base doc 2 {"n":3}, task 12 terminal); сбой произошёл прямо перед GC после публикации.',
+    ramSummaryPowerReorderNoFsync:
+      'Обе записи sidecar и main marker лежат в page cache ОС (fsync: false); при отключении питания контроллер диска сбросил main marker вне очереди, а страницы sidecar потерялись!',
+    ramSummaryPowerReorderFsync:
+      'fsync: true заставляет шаг 2 сбросить файлы sidecar на носитель до добавления main marker; отключение питания может в худшем случае потерять несброшенный main marker, но никогда не переставит его вперёд.',
+    ramSummaryDefault:
+      'Ожидающий commit seq 6 в памяти: обновить doc-2 до {"n":3} и перевести task-12 в фазу effect (RAM стирается при сбое).',
+    publishStepTexts: [
+      'appendFile sidecar',
+      'flushFile sidecar',
+      'appendFile main marker',
+      'публикация prepared.apply()',
+      'flushFile main marker',
+      'Запись .reclaim / удаление sidecar задачи',
+      'flushFile .reclaim',
+      'renameFile — замена sidecar',
+    ],
+    crashBoundaryFsyncOn: '⚡ Граница сбоя / отключения питания (fsync: true · sidecar сброшены первыми)',
+    crashBoundaryFsyncOff:
+      '⚡ Граница сбоя / отключения питания (fsync: false · переупорядочивание page cache возможно)',
+    gcDeletedBadge: 'Удалён GC',
+    formatLineCount: (count) => `строк: ${count}`,
+    deletedBoxText:
+      'Задача уже terminal; при переоткрытии GC завершился и удалил оставшийся файл sidecar.',
+    notes: {
+      tornNoNewline: 'Неполная строка (без \\n)',
+      unconfirmedNoMarker: 'Не подтверждена (нет marker)',
+      tornMarkerNoNewline: 'Неполная строка (без \\n)',
+      tornMarkerUnconfirmed: 'Порванный marker → не подтверждено',
+      committedDurable: 'Полностью сохранено и опубликовано',
+      supersededByBase: 'Заменено новым base · ожидает GC',
+      latestBase: 'Последний base',
+      taskTerminalPendingDelete: 'Задача terminal · файл ожидает удаления',
+      markerReorderedAhead: 'Marker сброшен вне очереди!',
+      danglingPointer: 'Висячий указатель',
+      flushedNoMarker: 'Сброшено, marker ещё нет',
+      gcRewrittenBaseOnly: 'Перезапись GC завершена · только base',
+    },
+    lostLines: {
+      docLost: '⛔ [Ожидался seq 6 · ord 0, потерян в page cache при отключении питания]',
+      taskLost: '⛔ [Ожидался seq 6 · ord 1, потерян в page cache при отключении питания]',
+    },
+    outcomes: {
+      beforePowerReorderNoFsync:
+        'Сцена отключения питания (fsync: false): main.jsonl сбросил marker seq 6 вне очереди, а соответствующие строки sidecar потерялись. Нажмите «↻ Переоткрыть каталог», чтобы посмотреть результат восстановления.',
+      beforePowerReorderFsync:
+        'Сцена отключения питания (fsync: true): шаг 2 сначала сбросил sidecar, и питание пропало до того, как marker попал на диск — повреждение вида «marker без sidecar» невозможно. Нажмите «↻ Переоткрыть каталог», чтобы обрезать неподтверждённый хвост.',
+      beforeGc:
+        'Сцена сбоя (после marker, до удаления sidecar сборщиком GC): seq 6 полностью опубликован; прервана лишь очистка, оставив старые строки base/delta и завершённый task-12.jsonl.',
+      beforeDefault:
+        'Сцена сбоя: seq 6 ещё не образовал полную строку marker в main.jsonl. Нажмите «↻ Переоткрыть каталог», чтобы запустить восстановление с обрезкой.',
+      afterCorrupt:
+        'Выброшен JsonlCorruptionError: main.jsonl подтвердил (seq 6, ord 0/1), но соответствующие записи sidecar отсутствуют! Согласно спецификации §13 автоматического исправления нет — включите fsync: true, чтобы предотвратить переупорядочивание при отключении питания, или восстановите из резервной копии.',
+      afterBeforeGc:
+        'Восстановление JsonlStorage.open() завершено: seq 6 сохранён (doc 2 → {"n":3}, task 12 → terminal completed); прерванный GC автоматически доведён до конца — doc-2.jsonl перезаписан только новым base, а оставшийся task-12.jsonl удалён.',
+      afterClean:
+        'Чистое восстановление JsonlStorage.open(): обрезаны неполные строки без \\n и все неподтверждённые хвосты sidecar. Хранилище откатилось к seq 5 (doc 2 → {"n":2}, task 12 → running · intent, при переоткрытии Harness сбрасывается в pending); следующий commit снова использует seq 6!',
+    },
+  },
 }

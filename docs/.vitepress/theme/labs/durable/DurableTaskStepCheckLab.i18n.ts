@@ -422,4 +422,88 @@ export const DURABLE_TASK_STEP_CHECK_COPY: Record<SiteLocale, DurableTaskStepChe
         `규칙 6 일치: 체크포인트 JSON이 단계 시작 전과 완전히 동일합니다! ${wroteSideData ? '단계가 entry / doc / memo를 기록했더라도 이는 태스크 진행으로 인정되지 않습니다. ' : ''}재시작 후 같은 단계를 무한히 재실행하는 일을 막기 위해 Harness가 강제로 faulted를 기록합니다${hasLiveChildren ? ' (활성 하위 태스크가 남아 있어 completing으로 보류됨)' : ''}.`,
     },
   },
+  ru: {
+    presetsLabel: 'Классические ловушки',
+    presetsToolbarAria: 'Пресеты классических ловушек step check задачи',
+    presets: {
+      'doc-only': 'Запись doc без изменения checkpoint → faulted',
+      'checkpoint-then-throw': 'Checkpoint обновлён, затем throw → побеждает правило 4',
+      'terminal-then-throw': 'Commit terminal, затем throw → правило 1 сохраняет outcome',
+      'close-no-outcome': 'close() сохраняет состояние без outcome',
+    },
+    checkboxes: {
+      checkpointChanged: 'Обновлён JSON checkpoint',
+      wroteSideData: 'Записаны entry / doc / memo',
+      committedWaitOrTerminal: 'Закоммичен waiting / terminal',
+      phaseThrew: 'Фаза выбросила ошибку',
+      abortRequested: 'Установлен abortRequested',
+      harnessClosing: 'Активен Harness.close()',
+      hasLiveChildren: 'Есть живые дочерние задачи',
+    },
+    commitTargetLabel: 'Цель commit для правила 1',
+    commitTargetAria: 'Не-running состояние, закоммиченное фазой',
+    commitTargetOptions: {
+      terminal: 'Commit terminal (completed)',
+      waiting: 'Commit waiting (ожидание дочерних)',
+    },
+    statesCardHeading: 'Пять состояний задачи (D.5.1 · куда попадает задача после возврата фазы RUNNING)',
+    abortFlagChip: 'Флаг: abortRequested = true (не состояние)',
+    liveChildrenChip: 'Живых дочерних > 0',
+    landingBadge: 'Состояние после проверки',
+    persistedOutcomeLabel: 'Сохранённый outcome',
+    rulesCardHeading: 'Таблица приоритетов step check из шести правил (D.5.2 · побеждает первое совпадение сверху)',
+    ruleStatus: {
+      winner: '★ Первое совпадение',
+      shadowed: 'Истинно, но перекрыто',
+      unmatched: 'Не совпало',
+    },
+    states: {
+      pending: { label: 'В очереди на запуск', group: 'Живые' },
+      running: { label: 'Выполняет фазу', group: 'Живые' },
+      waiting: { label: 'Ждёт дочерних', group: 'Живые' },
+      completing: { label: 'Держит outcome · ждёт дочерних', group: 'Есть outcome' },
+      terminal: { label: 'Финальная квитанция', group: 'Есть outcome' },
+    },
+    rules: {
+      r1Title: 'Уже закоммичен terminal / completing / waiting',
+      r1Condition: 'Запись больше не в состоянии running',
+      r1Action: 'Завершить вызов и больше ничего не писать (сохранить закоммиченный outcome или состояние ожидания)',
+      r2Title: 'Harness закрывается (активен close())',
+      r2Action: 'Завершить вызов; сохранить checkpoint и флаг abort для следующего процесса, outcome не писать никогда',
+      r3Title: 'У задачи установлен флаг abort (abortRequested)',
+      r3Action: 'Остановить этот run; когда вся живая дочерняя работа завершится, запустить отдельный вызов abort handler',
+      r4Title: 'Фаза выбросила неперехваченную ошибку',
+      r4ActionWithChildren: 'Записать outcome faulted, отложенный в completing, так как остаются живые дочерние задачи',
+      r4ActionTerminal: 'Записать terminal · faulted (простой JSON { message })',
+      r5Title: 'JSON checkpoint изменился (порядок ключей не учитывается)',
+      r5Action: 'Остаться в running и выполнить следующую фазу (или передать управление заново загруженному определению задачи)',
+      r6Title: 'Checkpoint не изменился (нет долговечного прогресса)',
+      r6Condition: 'Запасной вариант по умолчанию (запись entry / doc / memo не считается прогрессом)',
+      r6ActionWithChildren: 'Записать faulted (нет долговечного прогресса), отложенный в completing, пока живы дочерние',
+      r6ActionTerminal: 'Записать terminal · faulted (возврат без долговечного прогресса)',
+    },
+    evaluation: {
+      rule1WaitingOutcome: 'Нет outcome (ожидание завершения дочерних задач)',
+      rule1WaitingSummary: (phaseThrew) =>
+        `Совпало правило 1: фаза уже закоммитила waiting, поэтому step check сразу завершает вызов, больше ничего не записывая${phaseThrew ? ' (даже если затем до возврата была выброшена ошибка, закоммиченное состояние никогда не перезаписывается)' : ''}.`,
+      rule1TerminalSummary: (phaseThrew, hasLiveChildren) =>
+        `Совпало правило 1: фаза уже закоммитила terminal outcome, поэтому ${phaseThrew ? 'последующий throw игнорируется, а outcome остаётся нетронутым (любой более поздний commit отклоняется с Task N is terminal)' : 'step check сразу завершает вызов'}.${hasLiveChildren ? ' Поскольку остаются живые дочерние задачи, outcome откладывается в completing до завершения дочерней работы, а затем переходит в terminal.' : ''}`,
+      rule2ReopenNote: 'close() сохраняет checkpoint; следующий open() ставит pending',
+      rule2Outcome: 'Нет outcome (при закрытии outcome никогда не пишется)',
+      rule2Summary:
+        'Совпало правило 2: Harness.close() имеет приоритет над флагами abort, выброшенными ошибками и проверками прогресса! И текущий checkpoint, и флаг abortRequested сохраняются как есть, outcome не пишется, поэтому следующий процесс может заново открыть задачу и продолжить с pending.',
+      rule3ReopenNoteWithChildren: 'Дождаться завершения дочерних, затем запустить abort run',
+      rule3ReopenNoteDirect: 'Следующий запуск сразу входит в abort handler',
+      rule3Outcome: 'Нет outcome (ожидание, пока abort handler закоммитит aborted)',
+      rule3Summary: (hasLiveChildren) =>
+        `Совпало правило 3: abortRequested — это сохраняемый флаг живой записи (а не шестое состояние). Вызов останавливается, как только текущая фаза вернёт управление; ${hasLiveChildren ? 'когда все живые дочерние задачи завершатся, ' : ''}планировщик запускает отдельный run для abort handler (или завершает задачу как orphaned, если подходящий код не загружен).`,
+      rule4Summary: (checkpointChanged, hasLiveChildren) =>
+        `Совпало правило 4: фаза выбросила ошибку${checkpointChanged ? ' — хотя сначала она закоммитила новый checkpoint, правило 4 всё равно побеждает раньше правила 5!' : '.'} Harness записывает faulted${hasLiveChildren ? ', но поскольку остаются живые дочерние задачи, outcome откладывается в completing до завершения дочерней работы' : ' и завершает задачу'}.`,
+      rule5Outcome: 'Нет outcome (переход к следующей фазе)',
+      rule5Summary:
+        'Совпало правило 5: JSON checkpoint изменился (порядок ключей не учитывается), требование долговечного прогресса выполнено; тот же вызов сразу переходит к следующей фазе (или передаёт управление определению после hot reload).',
+      rule6Summary: (wroteSideData, hasLiveChildren) =>
+        `Совпало правило 6: JSON checkpoint идентичен состоянию до начала фазы! ${wroteSideData ? 'Хотя фаза записала данные entry / doc / memo, ничто из этого не считается прогрессом задачи. ' : ''}Чтобы не допустить бесконечного перезапуска одной и той же фазы при рестартах, Harness принудительно записывает faulted${hasLiveChildren ? ' (отложенный в completing, так как остаются живые дочерние задачи)' : ''}.`,
+    },
+  },
 }
